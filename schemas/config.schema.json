@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "gherkin-maestro config",
+  "description": "Paths are relative to the config file.",
+  "type": "object",
+  "required": ["features", "steps", "output", "targets"],
+  "additionalProperties": false,
+  "properties": {
+    "features": {
+      "description": "Glob of the .feature.md files.",
+      "type": "string",
+      "minLength": 1
+    },
+    "steps": {
+      "description": "The step vocabulary (steps.yaml).",
+      "type": "string",
+      "minLength": 1
+    },
+    "output": {
+      "description": "Where the generated flows are written. Generated flows found there are replaced on every run; nothing else is touched.",
+      "type": "string",
+      "minLength": 1
+    },
+    "targets": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/definitions/target" }
+    }
+  },
+  "definitions": {
+    "target": {
+      "type": "object",
+      "required": ["env", "launch"],
+      "additionalProperties": false,
+      "properties": {
+        "env": {
+          "description": "Env of every generated flow. APP_ID is required: flows declare appId: ${APP_ID}.",
+          "type": "object",
+          "required": ["APP_ID"],
+          "additionalProperties": { "type": "string" }
+        },
+        "launch": {
+          "description": "The Maestro flow run before the first step of every scenario.",
+          "type": "string",
+          "minLength": 1
+        },
+        "skipTags": {
+          "description": "Scenarios tagged with any of these are neither generated nor reported for this target.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^@\\S+$" }
+        }
+      }
+    }
+  }
+}
