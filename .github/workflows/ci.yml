@@ -11,6 +11,10 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # SonarCloud secretless analysis: the job's OIDC token buys a short-lived scan token.
+      id-token: write
     strategy:
       fail-fast: false
       matrix:
@@ -38,9 +42,10 @@ jobs:
           status=0
           node bin/gherkin-maestro.cjs || status=$?
           test "$status" -eq 2
+      # Fork and Dependabot runs get no OIDC token.
+      - name: SonarCloud token
+        if: matrix.node == '24' && !github.event.pull_request.head.repo.fork && github.actor != 'dependabot[bot]'
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
       - name: SonarCloud
-        # Fork and Dependabot runs get no secrets.
         if: matrix.node == '24' && !github.event.pull_request.head.repo.fork && github.actor != 'dependabot[bot]'
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
