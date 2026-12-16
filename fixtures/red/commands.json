@@ -1,0 +1,561 @@
+[
+ {
+  "command": {
+   "defineVariablesCommand": {
+    "env": {
+     "MAESTRO_FILENAME": "notes--a-learner-saves-a-note",
+     "MAESTRO_DEVICE_UDID": "emulator-5554",
+     "MAESTRO_SHARD_ID": "1",
+     "MAESTRO_SHARD_INDEX": "0"
+    },
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677527846,
+   "duration": 1,
+   "sequenceNumber": 0,
+   "depth": 0
+  }
+ },
+ {
+  "command": {
+   "defineVariablesCommand": {
+    "env": {
+     "APP_ID": "com.example.notes"
+    },
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677527847,
+   "duration": 1,
+   "sequenceNumber": 1,
+   "depth": 0
+  }
+ },
+ {
+  "command": {
+   "applyConfigurationCommand": {
+    "config": {
+     "appId": "${APP_ID}"
+    },
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677527848,
+   "duration": 17,
+   "sequenceNumber": 2,
+   "depth": 0
+  }
+ },
+ {
+  "command": {
+   "runFlowCommand": {
+    "sourceDescription": "../targets/expo.yaml",
+    "label": "Launch (expo)",
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677527865,
+   "duration": 15700,
+   "sequenceNumber": 3,
+   "depth": 0
+  }
+ },
+ {
+  "command": {
+   "applyConfigurationCommand": {
+    "config": {
+     "appId": "${APP_ID}"
+    },
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677527867,
+   "duration": 2,
+   "sequenceNumber": 4,
+   "depth": 1
+  }
+ },
+ {
+  "command": {
+   "clearStateCommand": {
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677527869,
+   "duration": 2040,
+   "sequenceNumber": 5,
+   "depth": 1
+  }
+ },
+ {
+  "command": {
+   "openLinkCommand": {
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677529909,
+   "duration": 160,
+   "sequenceNumber": 6,
+   "depth": 1
+  }
+ },
+ {
+  "command": {
+   "runFlowCommand": {
+    "sourceDescription": null,
+    "label": null,
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677530069,
+   "duration": 13496,
+   "sequenceNumber": 7,
+   "depth": 1
+  }
+ },
+ {
+  "command": {
+   "applyConfigurationCommand": {
+    "config": {
+     "appId": "${APP_ID}"
+    },
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677530070,
+   "duration": 0,
+   "sequenceNumber": 8,
+   "depth": 2
+  }
+ },
+ {
+  "command": {
+   "assertConditionCommand": {
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677530070,
+   "duration": 4232,
+   "sequenceNumber": 9,
+   "depth": 2
+  }
+ },
+ {
+  "command": {
+   "runFlowCommand": {
+    "sourceDescription": null,
+    "label": null,
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677534303,
+   "duration": 5439,
+   "sequenceNumber": 10,
+   "depth": 2
+  }
+ },
+ {
+  "command": {
+   "tapOnElement": {
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677534896,
+   "duration": 1864,
+   "sequenceNumber": 11,
+   "depth": 3
+  }
+ },
+ {
+  "command": {
+   "assertConditionCommand": {
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677536761,
+   "duration": 118,
+   "sequenceNumber": 12,
+   "depth": 3
+  }
+ },
+ {
+  "command": {
+   "tapOnElement": {
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677536880,
+   "duration": 2624,
+   "sequenceNumber": 13,
+   "depth": 3
+  }
+ },
+ {
+  "command": {
+   "waitForAnimationToEndCommand": {
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677539504,
+   "duration": 238,
+   "sequenceNumber": 14,
+   "depth": 3
+  }
+ },
+ {
+  "command": {
+   "runFlowCommand": {
+    "sourceDescription": null,
+    "label": null,
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677539743,
+   "duration": 3822,
+   "sequenceNumber": 15,
+   "depth": 2
+  }
+ },
+ {
+  "command": {
+   "tapOnElement": {
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677539804,
+   "duration": 1930,
+   "sequenceNumber": 16,
+   "depth": 3
+  }
+ },
+ {
+  "command": {
+   "tapOnElement": {
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677541734,
+   "duration": 1831,
+   "sequenceNumber": 17,
+   "depth": 3
+  }
+ },
+ {
+  "command": {
+   "runFlowCommand": {
+    "sourceDescription": "flows/new-learner.yaml",
+    "label": "a new learner",
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677543565,
+   "duration": 109,
+   "sequenceNumber": 18,
+   "depth": 0
+  }
+ },
+ {
+  "command": {
+   "applyConfigurationCommand": {
+    "config": {
+     "appId": "${APP_ID}"
+    },
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677543568,
+   "duration": 2,
+   "sequenceNumber": 19,
+   "depth": 1
+  }
+ },
+ {
+  "command": {
+   "assertConditionCommand": {
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677543571,
+   "duration": 103,
+   "sequenceNumber": 20,
+   "depth": 1
+  }
+ },
+ {
+  "command": {
+   "runFlowCommand": {
+    "sourceDescription": "flows/write-note.yaml",
+    "label": "the learner writes the note \"Hyvää huomenta\"",
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677548585,
+   "duration": 7891,
+   "sequenceNumber": 21,
+   "depth": 0
+  }
+ },
+ {
+  "command": {
+   "defineVariablesCommand": {
+    "env": {
+     "TEXT": "Hyvää huomenta"
+    },
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677548588,
+   "duration": 1,
+   "sequenceNumber": 22,
+   "depth": 0
+  }
+ },
+ {
+  "command": {
+   "applyConfigurationCommand": {
+    "config": {
+     "appId": "${APP_ID}"
+    },
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677548589,
+   "duration": 2,
+   "sequenceNumber": 23,
+   "depth": 1
+  }
+ },
+ {
+  "command": {
+   "tapOnElement": {
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677548592,
+   "duration": 2205,
+   "sequenceNumber": 24,
+   "depth": 1
+  }
+ },
+ {
+  "command": {
+   "assertConditionCommand": {
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677550797,
+   "duration": 118,
+   "sequenceNumber": 25,
+   "depth": 1
+  }
+ },
+ {
+  "command": {
+   "tapOnElement": {
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677550915,
+   "duration": 1988,
+   "sequenceNumber": 26,
+   "depth": 1
+  }
+ },
+ {
+  "command": {
+   "assertConditionCommand": {
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677552904,
+   "duration": 70,
+   "sequenceNumber": 27,
+   "depth": 1
+  }
+ },
+ {
+  "command": {
+   "tapOnElement": {
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677552974,
+   "duration": 1572,
+   "sequenceNumber": 28,
+   "depth": 1
+  }
+ },
+ {
+  "command": {
+   "inputTextCommand": {
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677554546,
+   "duration": 1774,
+   "sequenceNumber": 29,
+   "depth": 1
+  }
+ },
+ {
+  "command": {
+   "assertConditionCommand": {
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677556320,
+   "duration": 156,
+   "sequenceNumber": 30,
+   "depth": 1
+  }
+ },
+ {
+  "command": {
+   "runFlowCommand": {
+    "sourceDescription": "flows/list-shows.yaml",
+    "label": "the notes list shows \"Hyvää huomenta\"",
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "FAILED",
+   "timestamp": 1796677559448,
+   "duration": 16585,
+   "error": {
+    "message": "Element not found: Text matching regex: note: Hyvää huomenta"
+   },
+   "sequenceNumber": 31,
+   "depth": 0,
+   "artifacts": [
+    {
+     "type": "SCREENSHOT",
+     "path": "screenshots/step-032-runFlow.png"
+    }
+   ]
+  }
+ },
+ {
+  "command": {
+   "defineVariablesCommand": {
+    "env": {
+     "TEXT": "note: Hyvää huomenta"
+    },
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677559451,
+   "duration": 0,
+   "sequenceNumber": 32,
+   "depth": 0
+  }
+ },
+ {
+  "command": {
+   "applyConfigurationCommand": {
+    "config": {
+     "appId": "${APP_ID}"
+    },
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "COMPLETED",
+   "timestamp": 1796677559452,
+   "duration": 3,
+   "sequenceNumber": 33,
+   "depth": 1
+  }
+ },
+ {
+  "command": {
+   "tapOnElement": {
+    "optional": false
+   }
+  },
+  "metadata": {
+   "status": "FAILED",
+   "timestamp": 1796677559455,
+   "duration": 16405,
+   "error": {
+    "message": "Element not found: Text matching regex: note: Hyvää huomenta"
+   },
+   "sequenceNumber": 34,
+   "depth": 1,
+   "artifacts": [
+    {
+     "type": "SCREEN_HIERARCHY",
+     "path": "screen-hierarchy/step-035-tapOnElement.json"
+    },
+    {
+     "type": "SCREENSHOT",
+     "path": "screenshots/step-035-tapOnElement.png"
+    }
+   ]
+  }
+ }
+]
