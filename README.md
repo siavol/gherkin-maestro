@@ -248,7 +248,9 @@ project's.
 Bump `version` in `package.json` in a pull request. Once it is merged, tag
 the merge commit on `main` (`git tag vX.Y.Z && git push origin vX.Y.Z`). A
 `v*` tag on `main` runs the release workflow, which publishes to npm with
-provenance.
+provenance. It holds no npm token: npm trusts this repository's
+`release.yml` as the package's publisher (npm trusted publishing, OIDC). A
+tag whose version is already on npm publishes nothing.
 
 ## License
 
