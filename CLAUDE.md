@@ -3,8 +3,10 @@
 A CLI that compiles BDD scenarios written as Markdown with Gherkin
 (`.feature.md`) into Maestro flows through a step vocabulary (`steps.yaml`),
 and turns a Maestro run back into a Cucumber HTML report and a GitHub job
-summary. Usage, formats and the design reasoning: `README.md` (its **Design**
-section is the record of why it is built this way; there is no ADR folder).
+summary. Usage and formats: `README.md`, kept for library users only (no
+internals, development or release notes there). How it works and why it is
+built this way: `docs/design.md` (the record of design reasoning; there is no
+ADR folder). Development and release: `CONTRIBUTING.md`.
 
 ## Public API
 
@@ -26,8 +28,8 @@ only that an example still generates.
 
 ## Supported Maestro versions
 
-See the table in `README.md`. `generate` writes plain Maestro flows and is
-not version-sensitive. `report` and `summary` read Maestro's
+See the table in `README.md` (details in `docs/design.md`). `generate`
+writes plain Maestro flows and is not version-sensitive. `report` and `summary` read Maestro's
 `commands.json`, which is a raw dump of Maestro's internal classes with no
 schema or compatibility promise: it is not a contract. The fixtures were
 recorded on 2.8.0 (Tested); the fields the report reads were checked unchanged
@@ -50,7 +52,8 @@ device compared against the fixtures; a field-by-field check makes it Checked.
 - Release: bump `version` in a pull request; after the owner merges it, tag
   the merge commit on `main` (`git tag vX.Y.Z && git push origin vX.Y.Z`).
   The `v*` tag runs `.github/workflows/release.yml`, which refuses a tag off
-  `main` and publishes with `--provenance`.
+  `main` and stages the package with `npm stage publish`; the owner approves
+  it on npmjs.com.
 
 ## Process for every change
 
