@@ -12,27 +12,32 @@ steps/                        the Maestro flows the vocabulary names
 targets/android/launch.yaml   launches the app with a clean state
 features/login.feature.md     the scenarios, in Markdown with Gherkin
 scripts/fetch-app.sh          downloads the pinned APK into app/
+scripts/run.sh                runs the example and writes the report
 ```
 
 ## Run it
 
-You need Node.js, [Maestro](https://docs.maestro.dev) and a running Android
-emulator (or a device) that `adb devices` lists. From the repository root:
+You need Node.js, [Maestro](https://docs.maestro.dev) (with Java 17+) and a
+running Android emulator or device that `adb devices` lists. From the
+repository root:
 
 ```bash
 npm ci && npm run build
-examples/wdio-demo-app/scripts/fetch-app.sh
-adb install -r examples/wdio-demo-app/app/android.wdio.native.app.v2.2.0.apk
-
-cd examples/wdio-demo-app
-CLI=../../bin/gherkin-maestro.cjs
-node $CLI generate --config gherkin-maestro.config.yaml --target android
-maestro test generated/ --test-output-dir results --format junit --output results/junit.xml
-node $CLI report --config gherkin-maestro.config.yaml --target android --results results --output results/report.html
-node $CLI summary --config gherkin-maestro.config.yaml --target android --results results
+examples/wdio-demo-app/scripts/run.sh
 ```
 
-In a project of your own, `npx gherkin-maestro` replaces `node $CLI`.
+`scripts/run.sh` downloads the pinned APK into `app/` and installs it, then
+runs the same commands a project of its own would:
+
+```bash
+gherkin-maestro generate --config gherkin-maestro.config.yaml --target android
+maestro test generated/ --test-output-dir results --format junit --output results/junit.xml
+gherkin-maestro report --config gherkin-maestro.config.yaml --target android --results results --output results/report.html
+gherkin-maestro summary --config gherkin-maestro.config.yaml --target android --results results
+```
+
+The workflow `.github/workflows/e2e.yml` runs it on an emulator in GitHub
+Actions: by hand, and on pull requests that change `src/` or `examples/`.
 
 `results/report.html` is the Cucumber report, with a screenshot after each
 `Then` step (`screenshot: true` in `steps.yaml`).
