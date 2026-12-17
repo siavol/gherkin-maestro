@@ -8,6 +8,9 @@ that maps the text of a step to the flow that performs it.
 Scenarios describe behaviour, not taps. The taps live in ordinary Maestro
 flows, which the vocabulary names.
 
+Which parts of Gherkin it supports, and which not yet:
+[Gherkin support](docs/gherkin-support.md).
+
 ## Install
 
 ```bash
