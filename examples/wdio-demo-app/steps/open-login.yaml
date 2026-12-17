@@ -1,0 +1,6 @@
+# On Android the app exposes its test ids as accessibility labels, which
+# Maestro matches as text.
+appId: ${APP_ID}
+---
+- tapOn: Login
+- assertVisible: input-email

@@ -41,6 +41,11 @@ launch flow that does not exist, a doc string or data table on a step. An
 unknown target, or a config or vocabulary that breaks its schema, stops at
 that file. All of these fail here rather than on the device.
 
+For a complete project to start from, see
+[`examples/wdio-demo-app`](examples/wdio-demo-app): one feature against an
+open-source demo app, with its vocabulary, flows and the commands to run it
+on an Android emulator.
+
 ## The config
 
 ```yaml

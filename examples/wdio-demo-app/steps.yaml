@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../schemas/steps.schema.json
+steps:
+  - given: the user is on the login screen
+    maestro: steps/open-login.yaml
+  - when: the user logs in as {string} with password {string}
+    maestro: steps/log-in.yaml
+    vars:
+      EMAIL: "{1}"
+      PASSWORD: "{2}"
+  - then: the user sees {string}
+    maestro: steps/see.yaml
+    vars:
+      TEXT: "{1}"
+    screenshot: true
