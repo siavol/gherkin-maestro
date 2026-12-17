@@ -48,6 +48,19 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: examples/wdio-demo-app/scripts/run.sh
+      # The report is one self-contained HTML file: uploaded unzipped, it
+      # opens in the browser straight from the run page.
+      - name: Upload the report
+        id: report
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          path: examples/wdio-demo-app/results/report.html
+          archive: false
+          if-no-files-found: ignore
+      - name: Link the report in the job summary
+        if: always() && steps.report.outputs.artifact-url
+        run: echo "[Open the Cucumber report](${{ steps.report.outputs.artifact-url }})" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
