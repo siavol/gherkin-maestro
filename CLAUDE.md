@@ -20,6 +20,10 @@ fixtures. Tests build their own throwaway projects (`src/testProject.ts`);
 `fixtures/green` and `fixtures/red` are real Maestro output with the app's
 content replaced by that test project's.
 
+The one exception is `examples/`: each example names the real app it tests.
+The package's code, tests and fixtures never depend on an example; CI checks
+only that an example still generates.
+
 ## Supported Maestro versions
 
 See the table in `README.md`. `generate` writes plain Maestro flows and is

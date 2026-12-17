@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+---
+- tapOn: input-email
+- inputText: ${EMAIL}
+- tapOn: input-password
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn: button-LOGIN

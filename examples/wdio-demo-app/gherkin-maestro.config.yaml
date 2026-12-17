@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../schemas/config.schema.json
+features: features/**/*.feature.md
+steps: steps.yaml
+output: generated
+targets:
+  android:
+    env:
+      APP_ID: com.wdiodemoapp
+    launch: targets/android/launch.yaml
