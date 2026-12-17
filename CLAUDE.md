@@ -21,8 +21,8 @@ fixtures. Tests build their own throwaway projects (`src/testProject.ts`);
 content replaced by that test project's.
 
 The one exception is `examples/`: each example names the real app it tests.
-The package's code, tests and fixtures never depend on an example; CI only
-checks that each still generates.
+The package's code, tests and fixtures never depend on an example; CI checks
+only that an example still generates.
 
 ## Supported Maestro versions
 

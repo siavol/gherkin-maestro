@@ -43,3 +43,7 @@ On Android the app exposes its test ids (`input-email`, `button-LOGIN`) as
 accessibility labels, not as resource ids, and Maestro matches accessibility
 labels as text. So the flows use plain text selectors, such as
 `tapOn: input-email`.
+
+Maestro reads a text selector as a regular expression that must match the
+whole text, so a `Then the user sees "..."` with `.`, `?`, `(` or `+` in it
+needs those escaped.
