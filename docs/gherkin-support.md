@@ -13,67 +13,67 @@ gherkin-maestro supports, and which not yet.
 
 | Feature | Status | Notes |
 | --- | --- | --- |
-| [Markdown with Gherkin](https://github.com/cucumber/gherkin/blob/main/MARKDOWN_WITH_GHERKIN.md) (`.feature.md`) | ✅ | |
-| Gherkin Classic (`.feature`), `#` comments | ⚠️ | Parsed as Markdown: no scenarios. |
-| `# language:` | ⚠️ | English keywords only; other languages give no scenarios. |
-| Keyword synonyms (`Ability`, `Business Need`) | 🧪 | |
-| A file without a `# Feature:` heading | ⚠️ | The first line becomes the feature's name. |
-| A second `# Feature:` heading in a file | ⚠️ | Prose: its scenarios join the first feature. |
-| Heading levels | ⚠️ | Do not nest: a `## Scenario` after a `## Rule` belongs to the rule. |
+| [Markdown with Gherkin](https://github.com/cucumber/gherkin/blob/main/MARKDOWN_WITH_GHERKIN.md) (`.feature.md`) | ✅ Supported | |
+| Gherkin Classic (`.feature`), `#` comments | ⚠️ Silent | Parsed as Markdown: no scenarios. |
+| `# language:` | ⚠️ Silent | English keywords only; other languages give no scenarios. |
+| Keyword synonyms (`Ability`, `Business Need`) | 🧪 Untested | |
+| A file without a `# Feature:` heading | ⚠️ Silent | The first line becomes the feature's name. |
+| A second `# Feature:` heading in a file | ⚠️ Silent | Prose: its scenarios join the first feature. |
+| Heading levels | ⚠️ Silent | Do not nest: a `## Scenario` after a `## Rule` belongs to the rule. |
 
 ## Structure
 
 | Feature | Status | Notes |
 | --- | --- | --- |
-| `Feature`, `Scenario`, their descriptions | ✅ | |
-| `Example` | 🧪 | |
-| `Background` | 🧪 | |
-| `Rule`, and its `Background` | 🧪 | |
-| Descriptions of `Rule`, `Background`, `Examples` | 🧪 | |
-| `Scenario Outline` / `Scenario Template` | 🧪 | One flow per Examples row. |
-| `Examples`, several per outline | 🟡 | The table must be indented 2–5 spaces, or the outline gives no scenarios. |
-| `Scenario Outline` with no `Examples` | ⚠️ | Compiles with `<placeholders>` left as is. |
-| Scenario with no steps | 🧪 | |
+| `Feature`, `Scenario`, their descriptions | ✅ Supported | |
+| `Example` | 🧪 Untested | |
+| `Background` | 🧪 Untested | |
+| `Rule`, and its `Background` | 🧪 Untested | |
+| Descriptions of `Rule`, `Background`, `Examples` | 🧪 Untested | |
+| `Scenario Outline` / `Scenario Template` | 🧪 Untested | One flow per Examples row. |
+| `Examples`, several per outline | 🟡 Partial | The table must be indented 2–5 spaces, or the outline gives no scenarios. |
+| `Scenario Outline` with no `Examples` | ⚠️ Silent | Compiles with `<placeholders>` left as is. |
+| Scenario with no steps | 🧪 Untested | |
 
 ## Steps
 
 | Feature | Status | Notes |
 | --- | --- | --- |
-| `Given`, `When`, `Then`, `And` | ✅ | |
-| `But` | 🧪 | |
-| `*` as a step keyword | ⚠️ | Prose: the step is dropped. |
-| A misspelt keyword (`* Gven`) | ⚠️ | Prose: the step is dropped. |
-| Doc strings | ❌ | Any code block after a step is its doc string. |
-| Data tables | ❌ | An unindented table is prose, dropped silently. |
+| `Given`, `When`, `Then`, `And` | ✅ Supported | |
+| `But` | 🧪 Untested | |
+| `*` as a step keyword | ⚠️ Silent | Prose: the step is dropped. |
+| A misspelt keyword (`* Gven`) | ⚠️ Silent | Prose: the step is dropped. |
+| Doc strings | ❌ No | Any code block after a step is its doc string. |
+| Data tables | ❌ No | An unindented table is prose, dropped silently. |
 
 ## Tags
 
 | Feature | Status | Notes |
 | --- | --- | --- |
-| Tags on a scenario | ✅ | |
-| Tags on a feature or rule, inherited | 🧪 | |
-| Tags on `Examples` | 🟡 | A `skipTags` tag on one table skips the whole outline. |
-| A backticked `@tag` in prose | ⚠️ | Tags the next element. |
-| `@screenshots` | ✅ | |
-| Tag expressions (`not @a and @b`) | ❌ | `skipTags` is a plain list. |
+| Tags on a scenario | ✅ Supported | |
+| Tags on a feature or rule, inherited | 🧪 Untested | |
+| Tags on `Examples` | 🟡 Partial | A `skipTags` tag on one table skips the whole outline. |
+| A backticked `@tag` in prose | ⚠️ Silent | Tags the next element. |
+| `@screenshots` | ✅ Supported | |
+| Tag expressions (`not @a and @b`) | ❌ No | `skipTags` is a plain list. |
 
 ## Step matching (`steps.yaml`)
 
 | Feature | Status | Notes |
 | --- | --- | --- |
-| Cucumber Expressions: `{string}`, `{int}`, `{}` | ✅ | Values are converted: `{int}` `007` gives `7`. |
-| Other built-in types, optional text, alternatives | 🧪 | |
-| Aliases | ✅ | |
-| Custom parameter types | ❌ | |
-| Regular expressions | ❌ | |
-| Undefined and ambiguous steps | 🟡 | Refused at `generate`, not reported as results. |
+| Cucumber Expressions: `{string}`, `{int}`, `{}` | ✅ Supported | Values are converted: `{int}` `007` gives `7`. |
+| Other built-in types, optional text, alternatives | 🧪 Untested | |
+| Aliases | ✅ Supported | |
+| Custom parameter types | ❌ No | |
+| Regular expressions | ❌ No | |
+| Undefined and ambiguous steps | 🟡 Partial | Refused at `generate`, not reported as results. |
 
 ## Running and reporting
 
 | Feature | Status | Notes |
 | --- | --- | --- |
-| Before hook | 🟡 | The target's `launch` flow; no tagged hooks. |
-| Other hooks | ❌ | |
-| Passed, failed, skipped steps | ✅ | |
-| Attachments | 🟡 | Screenshots only. |
-| Retries, dry run, rerun | ❌ | |
+| Before hook | 🟡 Partial | The target's `launch` flow; no tagged hooks. |
+| Other hooks | ❌ No | |
+| Passed, failed, skipped steps | ✅ Supported | |
+| Attachments | 🟡 Partial | Screenshots only. |
+| Retries, dry run, rerun | ❌ No | |
