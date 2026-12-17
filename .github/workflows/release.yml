@@ -39,6 +39,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      # prepack runs the build.
+      # prepack runs the build. The trusted publisher may only stage: the
+      # version goes live once a maintainer approves it with 2FA on npmjs.com
+      # (or `npm stage approve`). npm stage needs npm 11.15+, which Node 24 has.
       - if: steps.npm.outputs.published != 'true'
-        run: npm publish --provenance --access public
+        run: npm stage publish --provenance --access public
