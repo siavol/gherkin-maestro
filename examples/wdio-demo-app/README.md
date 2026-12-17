@@ -36,12 +36,6 @@ gherkin-maestro report --config gherkin-maestro.config.yaml --target android --r
 gherkin-maestro summary --config gherkin-maestro.config.yaml --target android --results results
 ```
 
-The workflow `.github/workflows/e2e.yml` runs it on an emulator in GitHub
-Actions: by hand, and on pull requests that change `src/` or `examples/`.
-
-`results/report.html` is the Cucumber report, with a screenshot after each
-`Then` step (`screenshot: true` in `steps.yaml`).
-
 ## Selectors
 
 On Android the app exposes its test ids (`input-email`, `button-LOGIN`) as
