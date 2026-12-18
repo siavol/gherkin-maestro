@@ -1,5 +1,10 @@
 # gherkin-maestro
 
+[![npm](https://img.shields.io/npm/v/gherkin-maestro)](https://www.npmjs.com/package/gherkin-maestro)
+[![CI](https://github.com/siavol/gherkin-maestro/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/siavol/gherkin-maestro/actions/workflows/ci.yml)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=siavol_gherkin-maestro&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=siavol_gherkin-maestro)
+[![License: MIT](https://img.shields.io/npm/l/gherkin-maestro)](LICENSE)
+
 Write mobile app tests as BDD scenarios in Markdown and run them with
 [Maestro](https://maestro.dev). Each step of a scenario is mapped to an
 ordinary Maestro flow; gherkin-maestro compiles every scenario into one
