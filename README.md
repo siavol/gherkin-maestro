@@ -184,13 +184,53 @@ steps:
   a `given` entry.
 - `maestro`: the flow that runs the step, relative to `steps.yaml`.
 - `vars`: env vars for the flow. `{N}` is the N-th parameter of the step.
-  All aliases of one entry must take the same parameters.
+  All aliases of one entry must take the same parameters. `{docString}` and
+  `{dataTable}` are the step's doc string and data table (see below).
 - `screenshot: true`: take a screenshot after the step, shown in the report.
   To take one after every step of a scenario, tag it `` `@screenshots` ``
   (tags in Markdown with Gherkin go in backticks on the line above the
   heading).
 
-Doc strings and data tables on a step are not supported yet.
+### Doc strings and data tables
+
+A step's doc string or data table reaches its flow as an env var too: the
+entry names it with `{docString}` or `{dataTable}` in `vars`. A data table
+arrives as JSON, an array of rows, each an array of cell strings, header row
+included.
+
+```yaml
+steps:
+  - when: the user fills in the form
+    maestro: steps/fill-form.yaml
+    vars:
+      FIELDS: "{dataTable}"
+  - when: the user writes the note
+    maestro: steps/write-note.yaml
+    vars:
+      TEXT: "{docString}"
+```
+
+````markdown
+* When the user fills in the form
+  | field | value |
+  | name  | Ann   |
+* And the user writes the note
+```
+Two lines
+of text
+```
+````
+
+Here `FIELDS` is `[["field","value"],["name","Ann"]]`, which the flow's
+JavaScript reads with `JSON.parse(FIELDS)`, and `TEXT` is the two lines. In
+Markdown with Gherkin, a data table must be indented under its step (an
+unindented table is prose), and a fenced code block after a step is its doc
+string.
+
+A step must have exactly the argument its entry takes: a data table on a step
+whose entry uses neither placeholder, or no doc string on a step whose entry
+uses `{docString}`, is an error. One entry uses at most one of the two.
+
 Schema: [`schemas/steps.schema.json`](schemas/steps.schema.json).
 
 Both schemas ship in the package as

@@ -34,7 +34,7 @@
           "minLength": 1
         },
         "vars": {
-          "description": "Env variables passed to the flow. \"{N}\" in a value stands for the N-th parameter of the expression, counted from 1.",
+          "description": "Env variables passed to the flow. \"{N}\" in a value stands for the N-th parameter of the expression, counted from 1; \"{docString}\" for the step's doc string; \"{dataTable}\" for its data table as JSON, an array of rows, each an array of cell strings. An entry whose vars use {docString} or {dataTable} takes only steps with that argument, and other entries take only steps with neither.",
           "type": "object",
           "additionalProperties": { "type": "string" }
         },

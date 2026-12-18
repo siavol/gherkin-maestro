@@ -11,7 +11,7 @@ gherkin-maestro supports, and which not yet.
 
 Notes on prose, headings, bullets and indentation are about `.feature.md`
 files. A `.feature` file follows the classic rules: there, `*` steps work,
-and a misspelt keyword or a data table is an error.
+and a misspelt keyword is an error.
 
 ## Files and syntax
 
@@ -42,14 +42,15 @@ and a misspelt keyword or a data table is an error.
 
 ## Steps
 
-| Feature                        | Status       | Notes                                           |
-| ------------------------------ | ------------ | ----------------------------------------------- |
-| `Given`, `When`, `Then`, `And` | ✅ Supported |                                                 |
-| `But`                          | 🧪 Untested  |                                                 |
-| `*` as a step keyword          | ⚠️ Silent    | Prose: the step is dropped.                     |
-| A misspelt keyword (`* Gven`)  | ⚠️ Silent    | Prose: the step is dropped.                     |
-| Doc strings                    | ❌ No        | Any code block after a step is its doc string.  |
-| Data tables                    | ❌ No        | An unindented table is prose, dropped silently. |
+| Feature                        | Status       | Notes                                                              |
+| ------------------------------ | ------------ | ------------------------------------------------------------------ |
+| `Given`, `When`, `Then`, `And` | ✅ Supported |                                                                    |
+| `But`                          | 🧪 Untested  |                                                                    |
+| `*` as a step keyword          | ⚠️ Silent    | Prose: the step is dropped.                                        |
+| A misspelt keyword (`* Gven`)  | ⚠️ Silent    | Prose: the step is dropped.                                        |
+| Doc strings                    | ✅ Supported | `{docString}` in `vars`. In Markdown, any code block after a step. |
+| Data tables                    | ✅ Supported | `{dataTable}` in `vars`, as JSON rows.                             |
+| Unindented table in Markdown   | ⚠️ Silent    | Prose, not the step's data table: dropped.                         |
 
 ## Tags
 
@@ -82,6 +83,5 @@ and a misspelt keyword or a data table is an error.
 | Passed, failed, skipped steps | ✅ Supported |                                              |
 | Attachments                   | 🟡 Partial   | Screenshots only.                            |
 | Retries, dry run, rerun       | ❌ No        |                                              |
-
 
 [Markdown with Gherkin]: https://github.com/cucumber/gherkin/blob/main/MARKDOWN_WITH_GHERKIN.md

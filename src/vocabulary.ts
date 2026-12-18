@@ -24,15 +24,21 @@ export interface StepEntry {
   /** Absolute path of the Maestro flow. */
   flow: string;
   vars: Record<string, string>;
+  /** The step argument the entry's vars take, if any: a step must have exactly that one. */
+  argument?: StepArgumentKind;
   screenshot: boolean;
 }
+
+export type StepArgumentKind = 'docString' | 'dataTable';
 
 export interface StepMatch {
   entry: StepEntry;
   args: string[];
 }
 
-const PLACEHOLDER = /\{(\d+)\}/g;
+/** `{N}`, the N-th parameter, or `{docString}` / `{dataTable}`, the step's argument. */
+const PLACEHOLDER = /\{(\d+|docString|dataTable)\}/g;
+const ARGUMENT_NAMES: readonly string[] = ['docString', 'dataTable'] satisfies StepArgumentKind[];
 
 function parameterTypes(node: Node): string[] {
   if (node.type === NodeType.parameter) return [node.text()];
@@ -57,25 +63,36 @@ function compileAliases(aliases: string[], file: string, problems: string[]): Cu
   return expressions.length === aliases.length ? expressions : undefined;
 }
 
-function checkParameters(expressions: CucumberExpression[], vars: Record<string, string>, where: string, problems: string[]) {
+/** Checks the entry's aliases and vars against each other; returns the step argument its vars take. */
+function checkParameters(
+  expressions: CucumberExpression[],
+  vars: Record<string, string>,
+  where: string,
+  problems: string[],
+): StepArgumentKind | undefined {
   const signatures = expressions.map((e) => `(${parameterTypes(e.ast).join(', ')})`);
   if (new Set(signatures).size > 1) {
     problems.push(`${where}: aliases take different parameters (${signatures.join(' vs ')})`);
   }
   const parameterCount = parameterTypes(expressions[0].ast).length;
+  const argumentKinds = new Set<StepArgumentKind>();
   for (const [name, value] of Object.entries(vars)) {
     for (const [, n] of value.matchAll(PLACEHOLDER)) {
-      if (Number(n) < 1 || Number(n) > parameterCount) {
+      if (ARGUMENT_NAMES.includes(n)) argumentKinds.add(n as StepArgumentKind);
+      else if (Number(n) < 1 || Number(n) > parameterCount) {
         problems.push(`${where}: vars.${name} uses {${n}}, but the step has ${parameterCount} parameter(s)`);
       }
     }
   }
+  if (argumentKinds.size > 1) problems.push(`${where}: vars use both {docString} and {dataTable}, but a step has at most one`);
+  return [...argumentKinds][0];
 }
 
 /**
  * Loads steps.yaml. Collects every problem it can see without a scenario in
  * hand — an alias that does not parse, aliases disagreeing on parameters, a
- * `{N}` past the parameters, a missing flow file — into `problems`.
+ * `{N}` past the parameters, both `{docString}` and `{dataTable}` in one
+ * entry, a missing flow file — into `problems`.
  */
 export function loadVocabulary(file: string, problems: string[]): StepEntry[] {
   const source = readYaml<{ steps: StepEntrySource[] }>(file, 'steps');
@@ -85,10 +102,10 @@ export function loadVocabulary(file: string, problems: string[]): StepEntry[] {
     const expressions = compileAliases(aliases, file, problems);
     if (!expressions) return [];
     const vars = step.vars ?? {};
-    checkParameters(expressions, vars, where, problems);
+    const argument = checkParameters(expressions, vars, where, problems);
     const flow = path.resolve(path.dirname(file), step.maestro);
     if (!existsSync(flow)) problems.push(`${where}: flow ${step.maestro} does not exist`);
-    return [{ expressions, source: aliases[0], flow, vars, screenshot: step.screenshot ?? false }];
+    return [{ expressions, source: aliases[0], flow, vars, argument, screenshot: step.screenshot ?? false }];
   });
 }
 
@@ -103,12 +120,17 @@ export function matchStep(entries: readonly StepEntry[], text: string): StepMatc
   });
 }
 
-/** The flow's env for one step: each `{N}` replaced by the N-th argument. */
-export function resolveVars({ entry, args }: StepMatch): Record<string, string> {
+/**
+ * The flow's env for one step: each `{N}` replaced by the N-th argument,
+ * `{docString}` by the step's doc string, `{dataTable}` by its data table as
+ * JSON (an array of rows, each an array of cells). `stepArgument` is the
+ * value for the entry's own `argument`, which the caller has checked.
+ */
+export function resolveVars({ entry, args }: StepMatch, stepArgument = ''): Record<string, string> {
   return Object.fromEntries(
     Object.entries(entry.vars).map(([name, value]) => [
       name,
-      value.replaceAll(PLACEHOLDER, (_, n: string) => args[Number(n) - 1]),
+      value.replaceAll(PLACEHOLDER, (_, n: string) => (ARGUMENT_NAMES.includes(n) ? stepArgument : args[Number(n) - 1])),
     ]),
   );
 }

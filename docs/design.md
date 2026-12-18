@@ -31,8 +31,10 @@ scenario. A re-run replaces the flows it generated (they start with the
 once: a feature that does not parse, a glob that matches no feature, a step
 no entry matches, a step more than one entry matches, an entry's alias that
 is not a valid Cucumber Expression, aliases of one entry taking different
-parameters, a `{N}` past an entry's parameters, a step or launch flow that
-does not exist, a doc string or data table on a step. An unknown target, or
+parameters, a `{N}` past an entry's parameters, an entry taking both a doc
+string and a data table, a step whose doc string or data table is not the
+argument its entry takes, a step or launch flow that does not exist. An
+unknown target, or
 a config or vocabulary that breaks its schema, stops at that file.
 
 ## How the report reads a run
@@ -88,6 +90,15 @@ reads, and `And`/`But` would otherwise need rules of their own. Every mistake
 fails at generation, all of them listed at once, rather than on a device
 minutes later. All aliases of an entry must take the same parameters, so
 `{N}` means the same whichever alias matched.
+
+**A step's doc string or data table is one more env var.** `{docString}` and
+`{dataTable}` in `vars` stand for it, as `{N}` stands for a parameter, so the
+vocabulary needs no key of its own for it and the entry names the variable.
+Env values are strings, so a table travels as JSON: its raw rows of cells,
+header included, which any table shape fits and a flow's JavaScript parses
+with `JSON.parse`. A step must have exactly the argument its entry takes:
+a table where a doc string is expected, or one that the flow would never see,
+is a mistake to report, not data to drop.
 
 **Targets, not copies.** The same scenarios run against different builds of
 an app (a debug build on every PR, a release build nightly). What differs is

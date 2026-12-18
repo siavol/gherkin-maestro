@@ -1,10 +1,10 @@
 import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { generateMessages } from '@cucumber/gherkin';
-import { type Envelope, type GherkinDocument, IdGenerator, type Pickle, SourceMediaType } from '@cucumber/messages';
+import { type Envelope, type GherkinDocument, IdGenerator, type Pickle, type PickleStep, SourceMediaType } from '@cucumber/messages';
 import { stringify } from 'yaml';
 import { GenerationError, readYaml } from './problems';
-import { loadVocabulary, matchStep, resolveVars, type StepEntry } from './vocabulary';
+import { loadVocabulary, matchStep, resolveVars, type StepArgumentKind, type StepEntry } from './vocabulary';
 
 export interface Target {
   env: Record<string, string>;
@@ -170,6 +170,20 @@ export function loadProject(configPath: string, targetName: string, problems: st
   return { configDir, config, target, entries, envelopes, scenarios };
 }
 
+function describeArgument(kind: StepArgumentKind | undefined): string {
+  if (kind === 'docString') return 'a doc string';
+  if (kind === 'dataTable') return 'a data table';
+  return 'no doc string or data table';
+}
+
+/** The step's doc string or data table, as its entry's vars receive it: a table as JSON rows of cells. */
+function stepArgument(step: PickleStep): { kind?: StepArgumentKind; value?: string } {
+  const { docString, dataTable } = step.argument ?? {};
+  if (docString) return { kind: 'docString', value: docString.content };
+  if (dataTable) return { kind: 'dataTable', value: JSON.stringify(dataTable.rows.map((row) => row.cells.map((cell) => cell.value))) };
+  return {};
+}
+
 function compileScenario(
   { pickle, flow }: Scenario,
   entries: readonly StepEntry[],
@@ -179,10 +193,6 @@ function compileScenario(
   const everyStep = pickle.tags.some((tag) => tag.name === '@screenshots');
   return pickle.steps.flatMap((step, index) => {
     const where = `${pickle.uri}: "${step.text}"`;
-    if (step.argument) {
-      problems.push(`${where}: doc strings and data tables are not supported`);
-      return [];
-    }
     const matches = matchStep(entries, step.text);
     if (matches.length !== 1) {
       problems.push(
@@ -192,7 +202,14 @@ function compileScenario(
       );
       return [];
     }
-    const env = resolveVars(matches[0]);
+    const argument = stepArgument(step);
+    if (argument.kind !== matches[0].entry.argument) {
+      problems.push(
+        `${where}: the step has ${describeArgument(argument.kind)}, but its entry takes ${describeArgument(matches[0].entry.argument)}`,
+      );
+      return [];
+    }
+    const env = resolveVars(matches[0], argument.value);
     const runFlow = {
       runFlow: {
         file: flowPath(outputDir, matches[0].entry.flow),

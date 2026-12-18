@@ -231,12 +231,75 @@ test("a target's skipTags leave out the scenarios tagged with them, and only on 
   ]);
 });
 
-test('a step with a doc string or a data table is refused, since a flow cannot take one', () => {
+const ARGUMENT_STEPS =
+  'steps:\n' +
+  '  - given: a new learner\n    maestro: flows/new-learner.yaml\n' +
+  '  - when: the learner fills in the form {string}\n    maestro: flows/write-note.yaml\n' +
+  '    vars:\n      FORM: "{1}"\n      FIELDS: "{dataTable}"\n' +
+  '  - when: the learner writes the note\n    maestro: flows/write-note.yaml\n    vars:\n      TEXT: "Note: {docString}"\n';
+
+test('a data table reaches the flow as JSON rows of cells, a doc string as its text', () => {
   const dir = project({
-    'features/notes.feature.md': '# Feature: Notes\n\n## Scenario: Table\n\n* Given a new learner\n  | a | b |\n',
+    'steps.yaml': ARGUMENT_STEPS,
+    'features/notes.feature.md':
+      '# Feature: Notes\n\n## Scenario: Arguments\n\n' +
+      '* When the learner fills in the form "Profile"\n  | field | value |\n  | name  | Ann   |\n' +
+      '* And the learner writes the note\n\n```markdown\nHyvää\n"huomenta"\n```\n',
   });
 
-  expect(problemsOf(dir)).toEqual(['features/notes.feature.md: "a new learner": doc strings and data tables are not supported']);
+  const [, commands] = parseAllDocuments(readFileSync(run(dir)[0], 'utf8')).map((d) => d.toJS());
+
+  expect(commands.slice(1).map((c: { runFlow: { env: Record<string, string> } }) => c.runFlow.env)).toEqual([
+    { FORM: 'Profile', FIELDS: '[["field","value"],["name","Ann"]]' },
+    { TEXT: 'Note: Hyvää\n"huomenta"' },
+  ]);
+});
+
+test('an outline fills its <placeholders> in a data table and a doc string', () => {
+  const dir = project({
+    'steps.yaml': ARGUMENT_STEPS,
+    'gherkin-maestro.config.yaml': BOTH_KINDS,
+    'features/notes.feature.md': null,
+    'features/notes.feature':
+      'Feature: Notes\n  Scenario Outline: Arguments\n' +
+      '    When the learner fills in the form "Profile"\n      | name |\n      | <name> |\n' +
+      '    And the learner writes the note\n      """\n      Hi <name>\n      """\n' +
+      '    Examples:\n      | name |\n      | Ann  |\n',
+  });
+
+  const [, commands] = parseAllDocuments(readFileSync(run(dir)[0], 'utf8')).map((d) => d.toJS());
+
+  expect(commands.slice(1).map((c: { runFlow: { env: Record<string, string> } }) => c.runFlow.env)).toEqual([
+    { FORM: 'Profile', FIELDS: '[["name"],["Ann"]]' },
+    { TEXT: 'Note: Hi Ann' },
+  ]);
+});
+
+test('a step whose argument is not the one its entry takes is refused', () => {
+  const dir = project({
+    'steps.yaml': ARGUMENT_STEPS,
+    'features/notes.feature.md':
+      '# Feature: Notes\n\n## Scenario: Arguments\n\n' +
+      '* Given a new learner\n  | a | b |\n' +
+      '* When the learner fills in the form "Profile"\n' +
+      '* And the learner writes the note\n  | a | b |\n',
+  });
+
+  expect(problemsOf(dir)).toEqual([
+    'features/notes.feature.md: "a new learner": the step has a data table, but its entry takes no doc string or data table',
+    'features/notes.feature.md: "the learner fills in the form "Profile"": the step has no doc string or data table, but its entry takes a data table',
+    'features/notes.feature.md: "the learner writes the note": the step has a data table, but its entry takes a doc string',
+  ]);
+});
+
+test('an entry whose vars take both a doc string and a data table is refused', () => {
+  const dir = project({
+    'steps.yaml': 'steps:\n  - given: a new learner\n    maestro: flows/new-learner.yaml\n    vars:\n      A: "{docString}"\n      B: "{dataTable}"\n',
+  });
+
+  expect(problemsOf(dir)).toContainEqual(
+    expect.stringMatching(/steps\.yaml: "a new learner": vars use both \{docString\} and \{dataTable\}, but a step has at most one$/),
+  );
 });
 
 test('a broken vocabulary, config or target is named with the file it is in', () => {
