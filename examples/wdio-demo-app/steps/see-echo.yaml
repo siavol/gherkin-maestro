@@ -1,0 +1,6 @@
+appId: ${APP_ID}
+---
+# The text field holds the same text: look under the field's caption instead.
+- assertVisible:
+    text: ${TEXT}
+    below: "You have typed:"
