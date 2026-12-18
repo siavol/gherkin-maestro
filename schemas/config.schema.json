@@ -7,7 +7,7 @@
   "additionalProperties": false,
   "properties": {
     "features": {
-      "description": "Glob of the .feature.md files.",
+      "description": "Glob of the feature files: .feature (Gherkin Classic) or .feature.md (Markdown with Gherkin).",
       "type": "string",
       "minLength": 1
     },

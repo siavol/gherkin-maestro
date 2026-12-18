@@ -10,7 +10,8 @@ gherkin-maestro.config.yaml   one target, android
 steps.yaml                    the step vocabulary
 steps/                        the Maestro flows the vocabulary names
 targets/android/launch.yaml   launches the app with a clean state
-features/login.feature.md     the scenarios, in Markdown with Gherkin
+features/login.feature.md     scenarios in Markdown with Gherkin
+features/forms.feature        scenarios in plain Gherkin
 scripts/fetch-app.sh          downloads the pinned APK into app/
 scripts/run.sh                runs the example and writes the report
 ```

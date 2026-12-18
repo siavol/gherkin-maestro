@@ -9,13 +9,18 @@ gherkin-maestro supports, and which not yet.
 - ❌ **No**: not supported, and `generate` says so.
 - ⚠️ **Silent**: not supported, or not what it seems, and no error says so.
 
+Notes on prose, headings, bullets and indentation are about `.feature.md`
+files. A `.feature` file follows the classic rules: there, `*` steps work,
+and a misspelt keyword or a data table is an error.
+
 ## Files and syntax
 
 | Feature                                       | Status       | Notes                                                               |
 | --------------------------------------------- | ------------ | ------------------------------------------------------------------- |
 | [Markdown with Gherkin] (`.feature.md`)       | ✅ Supported |                                                                     |
-| Gherkin Classic (`.feature`), `#` comments    | ❌ No        | Parsed as Markdown: refused for its missing `# Feature:` heading.   |
-| `# language:`                                 | ❌ No        | English keywords only; other languages are refused.                 |
+| Gherkin Classic (`.feature`), `#` comments    | ✅ Supported | Chosen by extension.                                                |
+| `# language:` in a `.feature` file            | ✅ Supported |                                                                     |
+| `# language:` in a `.feature.md` file         | ❌ No        | English keywords only: refused, as it has no `# Feature:` heading.  |
 | Keyword synonyms (`Ability`, `Business Need`) | 🧪 Untested  |                                                                     |
 | A file without a `# Feature:` heading         | ❌ No        | Refused, as is a feature with no scenarios.                         |
 | A second `# Feature:` heading in a file       | ❌ No        | Refused.                                                            |

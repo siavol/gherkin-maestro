@@ -7,6 +7,19 @@ steps:
     vars:
       EMAIL: "{1}"
       PASSWORD: "{2}"
+  - given: the user is on the forms screen
+    maestro: steps/open-forms.yaml
+  - when: the user types {string} in the text field
+    maestro: steps/type-text.yaml
+    vars:
+      TEXT: "{1}"
+  - when: the user turns the switch on
+    maestro: steps/toggle-switch.yaml
+  - then: the echo shows {string}
+    maestro: steps/see-echo.yaml
+    vars:
+      TEXT: "{1}"
+    screenshot: true
   - then: the user sees {string}
     maestro: steps/see.yaml
     vars:

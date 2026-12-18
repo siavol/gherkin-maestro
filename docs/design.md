@@ -69,7 +69,10 @@ on 2.14.0 (Checked).
 `@cucumber/gherkin` into the same AST and pickles a `.feature` file gives
 (the prose under each heading, which the parser drops for Markdown, is put
 back into its `description`), so the scenarios read as documentation and the
-Cucumber tooling works on them unchanged. A step describes behaviour in the
+Cucumber tooling works on them unchanged. Plain `.feature` files are read as
+Gherkin Classic, chosen by extension, so a project can keep the ones it
+already has; `# language:` works only there, since the Markdown parser
+deliberately has no per-file language. A step describes behaviour in the
 product's terms, never a tap.
 
 Markdown takes any line it does not recognise for prose, so a misspelt
