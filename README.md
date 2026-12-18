@@ -18,17 +18,10 @@ installed separately with a device or emulator it can see.
 
 ### 2. Write your first test
 
-A scenario, the steps it uses, the Maestro flows behind them and a config:
-
-```
-gherkin-maestro.config.yaml
-features/login.feature.md
-steps.yaml
-steps/open-login.yaml
-steps/log-in.yaml
-steps/see.yaml
-launch.yaml
-```
+A test is made of four parts: a scenario that describes the behaviour, a
+list of steps it can use, a Maestro flow that performs each step, and a
+config that ties them together. Here is a minimal login test, one part at a
+time.
 
 #### 2.1 Scenario
 
