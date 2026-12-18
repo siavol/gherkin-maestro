@@ -34,7 +34,7 @@ launch.yaml
 
 Scenarios are written in
 [Markdown with Gherkin](https://github.com/cucumber/gherkin/blob/main/MARKDOWN_WITH_GHERKIN.md),
-for example `features/login.feature.md`:
+for example, `features/login.feature.md`:
 
 ```markdown
 # Feature: Logging in
