@@ -44,9 +44,11 @@ launch.yaml
 * Then the user sees "Welcome"
 ```
 
-**The steps**, `steps.yaml`: each step text points to the Maestro flow that
-performs it. Parameters (`{string}`, `{int}`, ...) are passed to the flow as
-env vars.
+#### 2.1 Steps
+
+Steps used in scenario should be defined in `steps.yaml`. Each step text points t
+o the Maestro flow that performs it. Parameters (`{string}`, `{int}`, ...) are passed 
+to the flow as vars.
 
 ```yaml
 steps:
@@ -63,7 +65,10 @@ steps:
       TEXT: "{1}"
 ```
 
-**The flows** are plain Maestro, for example `steps/log-in.yaml`:
+#### 2.2 Maestro flows
+
+**The flows** are plain Maestro. This is an _implementation_ for the step. 
+For example `steps/log-in.yaml`:
 
 ```yaml
 appId: ${APP_ID}
@@ -85,6 +90,8 @@ appId: ${APP_ID}
 - launchApp:
     clearState: true
 ```
+
+#### 2.3 Configuration
 
 **The config**, `gherkin-maestro.config.yaml`:
 

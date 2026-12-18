@@ -22,10 +22,3 @@ The public API is the `gherkin-maestro` command (`generate`, `report`,
 be imported; a change to the public API is a semver change.
 
 How the package works and why it is built this way: [docs/design.md](docs/design.md).
-
-## Release
-
-Bump `version` in `package.json` in a pull request. Once it is merged, tag
-the merge commit on `main` (`git tag vX.Y.Z && git push origin vX.Y.Z`). A
-`v*` tag on `main` runs the release workflow, which stages the package on
-npm; a maintainer approves it there.
