@@ -75,6 +75,12 @@ already has; `# language:` works only there, since the Markdown parser
 deliberately has no per-file language. A step describes behaviour in the
 product's terms, never a tap.
 
+Markdown takes any line it does not recognise for prose, so a misspelt
+keyword or a table at the wrong indent would vanish without a word.
+`generate` refuses such a line where it would have been Gherkin: after a
+scenario's first step, or a heading with steps below it. It also refuses a
+file, a scenario or an outline with nothing to run.
+
 **Maestro stays the engine; its flows become the step library.** Each
 scenario compiles into one Maestro flow. A runner of its own over adb or
 Appium would have to redo the waiting, retrying and selector work Maestro

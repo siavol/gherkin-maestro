@@ -20,47 +20,49 @@ and a misspelt keyword or a data table is an error.
 | [Markdown with Gherkin] (`.feature.md`)       | ✅ Supported |                                                                     |
 | Gherkin Classic (`.feature`), `#` comments    | ✅ Supported | Chosen by extension.                                                |
 | `# language:` in a `.feature` file            | ✅ Supported |                                                                     |
-| `# language:` in a `.feature.md` file         | ⚠️ Silent    | Becomes the feature's name; English keywords only.                  |
+| `# language:` in a `.feature.md` file         | ❌ No        | English keywords only: refused, as it has no `# Feature:` heading.  |
 | Keyword synonyms (`Ability`, `Business Need`) | 🧪 Untested  |                                                                     |
-| A file without a `# Feature:` heading         | ⚠️ Silent    | The first line becomes the feature's name.                          |
-| A second `# Feature:` heading in a file       | ⚠️ Silent    | Prose: its scenarios join the first feature.                        |
+| A file without a `# Feature:` heading         | ❌ No        | Refused, as is a feature with no scenarios.                         |
+| A second `# Feature:` heading in a file       | ❌ No        | Refused.                                                            |
+| A misspelt heading, or one with no colon      | ❌ No        | Refused where steps follow it.                                      |
 | Heading levels                                | ⚠️ Silent    | Do not nest: a `## Scenario` after a `## Rule` belongs to the rule. |
 
 ## Structure
 
-| Feature                                          | Status       | Notes                                                                     |
-| ------------------------------------------------ | ------------ | ------------------------------------------------------------------------- |
-| `Feature`, `Scenario`, their descriptions        | ✅ Supported |                                                                           |
-| `Example`                                        | 🧪 Untested  |                                                                           |
-| `Background`                                     | 🧪 Untested  |                                                                           |
-| `Rule`, and its `Background`                     | 🧪 Untested  |                                                                           |
-| Descriptions of `Rule`, `Background`, `Examples` | 🧪 Untested  |                                                                           |
-| `Scenario Outline` / `Scenario Template`         | 🧪 Untested  | One flow per Examples row.                                                |
-| `Examples`, several per outline                  | 🟡 Partial   | The table must be indented 2–5 spaces, or the outline gives no scenarios. |
-| `Scenario Outline` with no `Examples`            | ⚠️ Silent    | Compiles with `<placeholders>` left as is.                                |
-| Scenario with no steps                           | 🧪 Untested  |                                                                           |
+| Feature                                          | Status       | Notes                                                         |
+| ------------------------------------------------ | ------------ | ------------------------------------------------------------- |
+| `Feature`, `Scenario`, their descriptions        | ✅ Supported |                                                               |
+| `Example`                                        | 🧪 Untested  |                                                               |
+| `Background`                                     | 🧪 Untested  |                                                               |
+| `Rule`, and its `Background`                     | 🧪 Untested  |                                                               |
+| Descriptions of `Rule`, `Background`, `Examples` | 🧪 Untested  |                                                               |
+| `Scenario Outline` / `Scenario Template`         | ✅ Supported | One flow per Examples row.                                    |
+| `Examples`, several per outline                  | ✅ Supported | The table is indented 2–5 spaces; one that is not is refused. |
+| `Scenario Outline` with no `Examples`            | ❌ No        | Refused, as are `Examples` with no rows.                      |
+| Scenario with no steps                           | ❌ No        | Refused.                                                      |
 
 ## Steps
 
-| Feature                        | Status       | Notes                                           |
-| ------------------------------ | ------------ | ----------------------------------------------- |
-| `Given`, `When`, `Then`, `And` | ✅ Supported |                                                 |
-| `But`                          | 🧪 Untested  |                                                 |
-| `*` as a step keyword          | ⚠️ Silent    | Prose: the step is dropped.                     |
-| A misspelt keyword (`* Gven`)  | ⚠️ Silent    | Prose: the step is dropped.                     |
-| Doc strings                    | ❌ No        | Any code block after a step is its doc string.  |
-| Data tables                    | ❌ No        | An unindented table is prose, dropped silently. |
+| Feature                        | Status       | Notes                                          |
+| ------------------------------ | ------------ | ---------------------------------------------- |
+| `Given`, `When`, `Then`, `And` | ✅ Supported |                                                |
+| `But`                          | 🧪 Untested  |                                                |
+| `*` as a step keyword          | ❌ No        | Refused, as is a numbered list item.           |
+| A misspelt keyword (`* Gven`)  | ❌ No        | Refused.                                       |
+| Doc strings                    | ❌ No        | Any code block after a step is its doc string. |
+| Data tables                    | ❌ No        | Refused, indented under its step or not.       |
 
 ## Tags
 
-| Feature                              | Status       | Notes                                                  |
-| ------------------------------------ | ------------ | ------------------------------------------------------ |
-| Tags on a scenario                   | ✅ Supported |                                                        |
-| Tags on a feature or rule, inherited | 🧪 Untested  |                                                        |
-| Tags on `Examples`                   | 🟡 Partial   | A `skipTags` tag on one table skips the whole outline. |
-| A backticked `@tag` in prose         | ⚠️ Silent    | Tags the next element.                                 |
-| `@screenshots`                       | ✅ Supported |                                                        |
-| Tag expressions (`not @a and @b`)    | ❌ No        | `skipTags` is a plain list.                            |
+| Feature                              | Status       | Notes                                          |
+| ------------------------------------ | ------------ | ---------------------------------------------- |
+| Tags on a scenario                   | ✅ Supported |                                                |
+| Tags on a feature or rule, inherited | 🧪 Untested  |                                                |
+| Tags on `Examples`                   | ✅ Supported | A `skipTags` tag skips only that table's rows. |
+| A backticked `@tag` in prose         | ❌ No        | Refused: tags go on a line of their own.       |
+| A tag with no backticks              | ❌ No        | Refused.                                       |
+| `@screenshots`                       | ✅ Supported |                                                |
+| Tag expressions (`not @a and @b`)    | ❌ No        | `skipTags` is a plain list.                    |
 
 ## Step matching (`steps.yaml`)
 
@@ -82,6 +84,5 @@ and a misspelt keyword or a data table is an error.
 | Passed, failed, skipped steps | ✅ Supported |                                              |
 | Attachments                   | 🟡 Partial   | Screenshots only.                            |
 | Retries, dry run, rerun       | ❌ No        |                                              |
-
 
 [Markdown with Gherkin]: https://github.com/cucumber/gherkin/blob/main/MARKDOWN_WITH_GHERKIN.md

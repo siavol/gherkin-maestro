@@ -1,8 +1,16 @@
 import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { generateMessages } from '@cucumber/gherkin';
-import { type Envelope, type GherkinDocument, IdGenerator, type Pickle, SourceMediaType } from '@cucumber/messages';
+import {
+  type Envelope,
+  type GherkinDocument,
+  IdGenerator,
+  type Pickle,
+  type Scenario as GherkinScenario,
+  SourceMediaType,
+} from '@cucumber/messages';
 import { stringify } from 'yaml';
+import { checkDocument, checkMarkdown, locatedNodes } from './checks';
 import { GenerationError, readYaml } from './problems';
 import { loadVocabulary, matchStep, resolveVars, type StepEntry } from './vocabulary';
 
@@ -51,23 +59,10 @@ function flowPath(from: string, to: string): string {
  */
 function restoreDescriptions(document: GherkinDocument, source: string): void {
   const lines = source.split(/\r?\n/);
-  const placed: number[] = [];
-  const described: { line: number; node: { description: string } }[] = [];
-  const visit = (value: unknown): void => {
-    if (Array.isArray(value)) {
-      value.forEach(visit);
-      return;
-    }
-    if (typeof value !== 'object' || value === null) return;
-    const node = value as Record<string, unknown>;
-    const line = (node.location as { line?: number } | undefined)?.line;
-    if (line !== undefined) placed.push(line);
-    if (line !== undefined && node.description === '') described.push({ line, node: node as { description: string } });
-    Object.values(node).forEach(visit);
-  };
-  visit(document);
-  for (const { line, node } of described) {
-    const next = Math.min(...placed.filter((other) => other > line), lines.length + 1);
+  const nodes = locatedNodes(document);
+  for (const { line, node } of nodes) {
+    if (node.description !== '') continue;
+    const next = Math.min(...nodes.map((n) => n.line).filter((other) => other > line), lines.length + 1);
     node.description = lines.slice(line, next - 1).join('\n').trim();
   }
 }
@@ -89,22 +84,39 @@ function parseFeature(file: string, uri: string, problems: string[]): Envelope[]
   );
   for (const envelope of envelopes) {
     if (envelope.parseError) problems.push(`${uri}: ${envelope.parseError.message}`);
-    // The classic parser keeps descriptions itself.
-    if (envelope.gherkinDocument && !classic) restoreDescriptions(envelope.gherkinDocument, source);
+    if (!envelope.gherkinDocument) continue;
+    problems.push(...checkDocument(envelope.gherkinDocument, uri));
+    if (classic) continue; // The classic parser keeps descriptions itself, and reads no line as prose.
+    problems.push(...checkMarkdown(envelope.gherkinDocument, source, uri));
+    restoreDescriptions(envelope.gherkinDocument, source);
   }
   return envelopes.filter((envelope) => !envelope.parseError);
 }
 
-/** The envelope, its feature without the skipped scenarios when it is the document: the report would list them as never run. */
-function withoutScenarios(envelope: Envelope, skippedNodes: ReadonlySet<string>): Envelope {
+/**
+ * The envelope, its feature without what the target skips when it is the
+ * document: the report would list it as never run. `skippedNodes` are the
+ * scenarios and Examples rows no kept pickle comes from.
+ */
+function withoutSkipped(envelope: Envelope, skippedNodes: ReadonlySet<string>): Envelope {
   const feature = envelope.gherkinDocument?.feature;
   if (!feature || skippedNodes.size === 0) return envelope;
-  const kept = <T extends { scenario?: { id: string } }>(children: readonly T[]): T[] =>
-    children.filter((child) => !(child.scenario && skippedNodes.has(child.scenario.id)));
+  const kept = <T extends { scenario?: GherkinScenario }>(children: readonly T[]): T[] =>
+    children
+      .filter((child) => !(child.scenario && skippedNodes.has(child.scenario.id)))
+      .map((child) => (child.scenario ? { ...child, scenario: withoutRows(child.scenario, skippedNodes) } : child));
   const children = kept(feature.children).map((child) =>
     child.rule ? { ...child, rule: { ...child.rule, children: kept(child.rule.children) } } : child,
   );
   return { ...envelope, gherkinDocument: { ...envelope.gherkinDocument!, feature: { ...feature, children } } };
+}
+
+/** The scenario without its skipped Examples rows, and without the Examples left with none. */
+function withoutRows(scenario: GherkinScenario, skippedNodes: ReadonlySet<string>): GherkinScenario {
+  const examples = scenario.examples
+    .map((e) => ({ ...e, tableBody: e.tableBody.filter((row) => !skippedNodes.has(row.id)) }))
+    .filter((e) => e.tableBody.length > 0);
+  return { ...scenario, examples };
 }
 
 export interface Scenario {
@@ -151,13 +163,17 @@ export function loadProject(configPath: string, targetName: string, problems: st
   for (const feature of features) {
     const uri = feature.split(path.sep).join('/');
     const parsed = parseFeature(path.join(configDir, feature), uri, problems);
+    const skips = (pickle: Pickle): boolean => pickle.tags.some((tag) => skipped.has(tag.name));
+    const pickles = parsed.flatMap((e) => (e.pickle ? [e.pickle] : []));
+    // An outline's pickles share its node: it goes only when none of its rows is kept.
+    const keptNodes = new Set(pickles.filter((p) => !skips(p)).flatMap((p) => p.astNodeIds));
     const skippedNodes = new Set(
-      parsed.flatMap((e) => (e.pickle?.tags.some((tag) => skipped.has(tag.name)) ? e.pickle.astNodeIds : [])),
+      pickles.filter(skips).flatMap((p) => p.astNodeIds.filter((id) => !keptNodes.has(id))),
     );
     for (const envelope of parsed) {
       const pickle = envelope.pickle;
-      if (pickle?.astNodeIds.some((id) => skippedNodes.has(id))) continue;
-      envelopes.push(withoutScenarios(envelope, skippedNodes));
+      if (pickle && skips(pickle)) continue;
+      envelopes.push(withoutSkipped(envelope, skippedNodes));
       if (!pickle) continue;
       const base = `${slug(path.basename(feature).replace(/\.feature(\.md)?$/, ''))}--${slug(pickle.name)}`;
       let flow = base;
