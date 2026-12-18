@@ -38,7 +38,7 @@ export interface StepMatch {
 
 /** `{N}`, the N-th parameter, or `{docString}` / `{dataTable}`, the step's argument. */
 const PLACEHOLDER = /\{(\d+|docString|dataTable)\}/g;
-const ARGUMENT_NAMES: readonly string[] = ['docString', 'dataTable'] satisfies StepArgumentKind[];
+const isArgumentKind = (name: string): name is StepArgumentKind => name === 'docString' || name === 'dataTable';
 
 function parameterTypes(node: Node): string[] {
   if (node.type === NodeType.parameter) return [node.text()];
@@ -64,7 +64,7 @@ function compileAliases(aliases: string[], file: string, problems: string[]): Cu
 }
 
 /** Checks the entry's aliases and vars against each other; returns the step argument its vars take. */
-function checkParameters(
+function checkVars(
   expressions: CucumberExpression[],
   vars: Record<string, string>,
   where: string,
@@ -78,7 +78,7 @@ function checkParameters(
   const argumentKinds = new Set<StepArgumentKind>();
   for (const [name, value] of Object.entries(vars)) {
     for (const [, n] of value.matchAll(PLACEHOLDER)) {
-      if (ARGUMENT_NAMES.includes(n)) argumentKinds.add(n as StepArgumentKind);
+      if (isArgumentKind(n)) argumentKinds.add(n);
       else if (Number(n) < 1 || Number(n) > parameterCount) {
         problems.push(`${where}: vars.${name} uses {${n}}, but the step has ${parameterCount} parameter(s)`);
       }
@@ -102,7 +102,7 @@ export function loadVocabulary(file: string, problems: string[]): StepEntry[] {
     const expressions = compileAliases(aliases, file, problems);
     if (!expressions) return [];
     const vars = step.vars ?? {};
-    const argument = checkParameters(expressions, vars, where, problems);
+    const argument = checkVars(expressions, vars, where, problems);
     const flow = path.resolve(path.dirname(file), step.maestro);
     if (!existsSync(flow)) problems.push(`${where}: flow ${step.maestro} does not exist`);
     return [{ expressions, source: aliases[0], flow, vars, argument, screenshot: step.screenshot ?? false }];
@@ -123,14 +123,14 @@ export function matchStep(entries: readonly StepEntry[], text: string): StepMatc
 /**
  * The flow's env for one step: each `{N}` replaced by the N-th argument,
  * `{docString}` by the step's doc string, `{dataTable}` by its data table as
- * JSON (an array of rows, each an array of cells). `stepArgument` is the
- * value for the entry's own `argument`, which the caller has checked.
+ * JSON (an array of rows, each an array of cells). `stepArgument` is that
+ * value, for a step whose argument is the one its entry takes.
  */
-export function resolveVars({ entry, args }: StepMatch, stepArgument = ''): Record<string, string> {
+export function resolveVars({ entry, args }: StepMatch, stepArgument: string | undefined): Record<string, string> {
   return Object.fromEntries(
     Object.entries(entry.vars).map(([name, value]) => [
       name,
-      value.replaceAll(PLACEHOLDER, (_, n: string) => (ARGUMENT_NAMES.includes(n) ? stepArgument : args[Number(n) - 1])),
+      value.replaceAll(PLACEHOLDER, (_, n: string) => (isArgumentKind(n) ? stepArgument! : args[Number(n) - 1])),
     ]),
   );
 }

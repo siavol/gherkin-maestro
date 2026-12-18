@@ -34,8 +34,8 @@ is not a valid Cucumber Expression, aliases of one entry taking different
 parameters, a `{N}` past an entry's parameters, an entry taking both a doc
 string and a data table, a step whose doc string or data table is not the
 argument its entry takes, a step or launch flow that does not exist. An
-unknown target, or
-a config or vocabulary that breaks its schema, stops at that file.
+unknown target, or a config or vocabulary that breaks its schema, stops at
+that file.
 
 ## How the report reads a run
 
@@ -97,8 +97,8 @@ vocabulary needs no key of its own for it and the entry names the variable.
 Env values are strings, so a table travels as JSON: its raw rows of cells,
 header included, which any table shape fits and a flow's JavaScript parses
 with `JSON.parse`. A step must have exactly the argument its entry takes:
-a table where a doc string is expected, or one that the flow would never see,
-is a mistake to report, not data to drop.
+a table where a doc string is expected, one that the flow would never see, or
+none where the flow expects one is a mistake to report, not data to drop.
 
 **Targets, not copies.** The same scenarios run against different builds of
 an app (a debug build on every PR, a release build nightly). What differs is

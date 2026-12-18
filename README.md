@@ -191,6 +191,16 @@ steps:
   (tags in Markdown with Gherkin go in backticks on the line above the
   heading).
 
+Schema: [`schemas/steps.schema.json`](schemas/steps.schema.json).
+
+Both schemas ship in the package as
+`gherkin-maestro/schemas/config.schema.json` and
+`gherkin-maestro/schemas/steps.schema.json`, for editor validation:
+
+```yaml
+# yaml-language-server: $schema=node_modules/gherkin-maestro/schemas/steps.schema.json
+```
+
 ### Doc strings and data tables
 
 A step's doc string or data table reaches its flow as an env var too: the
@@ -224,22 +234,15 @@ of text
 Here `FIELDS` is `[["field","value"],["name","Ann"]]`, which the flow's
 JavaScript reads with `JSON.parse(FIELDS)`, and `TEXT` is the two lines. In
 Markdown with Gherkin, a data table must be indented under its step (an
-unindented table is prose), and a fenced code block after a step is its doc
-string.
+unindented table is prose), and any code block after a step is its doc
+string; its language (` ```json `) is not passed on.
 
 A step must have exactly the argument its entry takes: a data table on a step
 whose entry uses neither placeholder, or no doc string on a step whose entry
 uses `{docString}`, is an error. One entry uses at most one of the two.
 
-Schema: [`schemas/steps.schema.json`](schemas/steps.schema.json).
-
-Both schemas ship in the package as
-`gherkin-maestro/schemas/config.schema.json` and
-`gherkin-maestro/schemas/steps.schema.json`, for editor validation:
-
-```yaml
-# yaml-language-server: $schema=node_modules/gherkin-maestro/schemas/steps.schema.json
-```
+Maestro evaluates `${…}` in env values as JavaScript, so `${` in a doc
+string, a table cell or a step parameter runs rather than passes through.
 
 ## Supported Maestro versions
 

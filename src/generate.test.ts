@@ -234,13 +234,14 @@ test("a target's skipTags leave out the scenarios tagged with them, and only on 
 const ARGUMENT_STEPS =
   'steps:\n' +
   '  - given: a new learner\n    maestro: flows/new-learner.yaml\n' +
-  '  - when: the learner fills in the form {string}\n    maestro: flows/write-note.yaml\n' +
+  '  - when: the learner fills in the form {string}\n    maestro: flows/fill-form.yaml\n' +
   '    vars:\n      FORM: "{1}"\n      FIELDS: "{dataTable}"\n' +
   '  - when: the learner writes the note\n    maestro: flows/write-note.yaml\n    vars:\n      TEXT: "Note: {docString}"\n';
 
 test('a data table reaches the flow as JSON rows of cells, a doc string as its text', () => {
   const dir = project({
     'steps.yaml': ARGUMENT_STEPS,
+    'flows/fill-form.yaml': '',
     'features/notes.feature.md':
       '# Feature: Notes\n\n## Scenario: Arguments\n\n' +
       '* When the learner fills in the form "Profile"\n  | field | value |\n  | name  | Ann   |\n' +
@@ -258,6 +259,7 @@ test('a data table reaches the flow as JSON rows of cells, a doc string as its t
 test('an outline fills its <placeholders> in a data table and a doc string', () => {
   const dir = project({
     'steps.yaml': ARGUMENT_STEPS,
+    'flows/fill-form.yaml': '',
     'gherkin-maestro.config.yaml': BOTH_KINDS,
     'features/notes.feature.md': null,
     'features/notes.feature':
@@ -278,6 +280,7 @@ test('an outline fills its <placeholders> in a data table and a doc string', () 
 test('a step whose argument is not the one its entry takes is refused', () => {
   const dir = project({
     'steps.yaml': ARGUMENT_STEPS,
+    'flows/fill-form.yaml': '',
     'features/notes.feature.md':
       '# Feature: Notes\n\n## Scenario: Arguments\n\n' +
       '* Given a new learner\n  | a | b |\n' +
