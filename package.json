@@ -1,6 +1,6 @@
 {
   "name": "gherkin-maestro",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Compile Markdown-with-Gherkin scenarios into Maestro flows, with a Cucumber HTML report",
   "keywords": ["maestro", "gherkin", "cucumber", "bdd", "mobile", "e2e", "markdown"],
   "license": "MIT",
