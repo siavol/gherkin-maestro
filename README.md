@@ -212,6 +212,7 @@ those listed most likely work. Open an issue if one does not.
 
 ## More
 
+- [Gherkin support](docs/gherkin-support.md): which parts of Gherkin it supports
 - [How it works and why](docs/design.md)
 - [Contributing](CONTRIBUTING.md)
 
