@@ -76,6 +76,31 @@ test('a green run: every step passed, and the step with a screenshot carries it'
   expect(envelopes.at(-1)?.testRunFinished?.success).toBe(true);
 });
 
+test('a scenario from a .feature file is reported like one from a .feature.md file', () => {
+  const dir = project({
+    'gherkin-maestro.config.yaml':
+      'features: features/**/*.feature\nsteps: steps.yaml\noutput: generated\ntargets:\n' +
+      '  expo:\n    env:\n      APP_ID: host.exp.exponent\n    launch: targets/expo.yaml\n',
+    'features/notes.feature.md': null,
+    'features/notes.feature': `Feature: Notes
+  A learner keeps notes.
+
+  Scenario: A learner saves a note
+    Given a new learner
+    When the learner writes the note "Hyvää huomenta"
+    Then the notes list shows "Hyvää huomenta"
+    And a new learner
+`,
+  });
+
+  const { envelopes, summary } = buildMessages(path.join(dir, 'gherkin-maestro.config.yaml'), 'expo', results('green'));
+
+  expect(summary).toEqual({ scenarios: 1, failed: [] });
+  const finished = envelopes.flatMap((e) => (e.testStepFinished ? [e.testStepFinished.testStepResult.status] : []));
+  expect(finished).toEqual(Array(5).fill(TestStepResultStatus.PASSED));
+  expect(envelopes.find((e) => e.gherkinDocument)?.gherkinDocument?.uri).toBe('features/notes.feature');
+});
+
 test('a red run: the failing step says why and shows the screen, the steps after it are skipped', () => {
   const { statuses, messages, attachments, summary, envelopes } = messagesOf(results('red'));
 

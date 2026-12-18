@@ -44,6 +44,10 @@ for example, `features/login.feature.md`:
 * Then the user sees "Welcome"
 ```
 
+Plain Gherkin works too: a `.feature` file is read as
+[Gherkin Classic](https://cucumber.io/docs/gherkin/reference/), with
+`# language:` for keywords in another language.
+
 #### 2.2 Steps
 
 Steps used in scenarios are defined in `steps.yaml`. Each step text points to
@@ -96,7 +100,7 @@ appId: ${APP_ID}
 `gherkin-maestro.config.yaml`:
 
 ```yaml
-features: features/**/*.feature.md
+features: features/**/*.{feature,feature.md}
 steps: steps.yaml
 output: generated                 # add it and results/ to .gitignore
 targets:
@@ -146,7 +150,7 @@ Maestro's own `--format junit --output results/junit.xml`.
 ## The config
 
 ```yaml
-features: features/**/*.feature.md   # glob, relative to this file
+features: features/**/*.{feature,feature.md}   # glob, relative to this file
 steps: steps.yaml
 output: generated
 targets:

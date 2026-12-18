@@ -72,18 +72,25 @@ function restoreDescriptions(document: GherkinDocument, source: string): void {
   }
 }
 
+/** A `.feature` file is Gherkin Classic; anything else, such as `.feature.md`, is Markdown with Gherkin. */
+function isClassic(file: string): boolean {
+  return file.endsWith('.feature');
+}
+
 /** Every message of a feature file: its source, its document and its pickles. */
 function parseFeature(file: string, uri: string, problems: string[]): Envelope[] {
   const source = readFileSync(file, 'utf8');
+  const classic = isClassic(file);
   const envelopes = generateMessages(
     source,
     uri,
-    SourceMediaType.TEXT_X_CUCUMBER_GHERKIN_MARKDOWN,
+    classic ? SourceMediaType.TEXT_X_CUCUMBER_GHERKIN_PLAIN : SourceMediaType.TEXT_X_CUCUMBER_GHERKIN_MARKDOWN,
     { newId: IdGenerator.uuid(), includeGherkinDocument: true, includeSource: true, includePickles: true },
   );
   for (const envelope of envelopes) {
     if (envelope.parseError) problems.push(`${uri}: ${envelope.parseError.message}`);
-    if (envelope.gherkinDocument) restoreDescriptions(envelope.gherkinDocument, source);
+    // The classic parser keeps descriptions itself.
+    if (envelope.gherkinDocument && !classic) restoreDescriptions(envelope.gherkinDocument, source);
   }
   return envelopes.filter((envelope) => !envelope.parseError);
 }
@@ -152,7 +159,7 @@ export function loadProject(configPath: string, targetName: string, problems: st
       if (pickle?.astNodeIds.some((id) => skippedNodes.has(id))) continue;
       envelopes.push(withoutScenarios(envelope, skippedNodes));
       if (!pickle) continue;
-      const base = `${slug(path.basename(feature, '.feature.md'))}--${slug(pickle.name)}`;
+      const base = `${slug(path.basename(feature).replace(/\.feature(\.md)?$/, ''))}--${slug(pickle.name)}`;
       let flow = base;
       let n = 1;
       while (names.has(flow)) flow = `${base}-${++n}`;
