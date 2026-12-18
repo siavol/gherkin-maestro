@@ -222,69 +222,116 @@ test('skipTags on one Examples table skip only its rows, and the report keeps th
   expect(outline?.examples.map((e) => e.name)).toEqual(['Anywhere']);
 });
 
+test('skipTags on every Examples table of an outline in a rule skip the outline, and keep the rule', () => {
+  const dir = project({
+    'gherkin-maestro.config.yaml':
+      'features: features/**/*.feature.md\nsteps: steps.yaml\noutput: generated\ntargets:\n' +
+      '  expo:\n    env:\n      APP_ID: host.exp.exponent\n    launch: targets/expo.yaml\n    skipTags: ["@device"]\n',
+    'features/notes.feature.md': `# Feature: Notes
+
+## Rule: Notes are kept
+
+## Scenario Outline: Writing <text>
+
+* When the learner writes the note "<text>"
+
+\`@device\`
+## Examples:
+
+  | text |
+  | Moi  |
+
+## Scenario: Kept
+
+* Given a new learner
+`,
+  });
+
+  expect(run(dir).map((f) => path.basename(f))).toEqual(['notes--kept.yaml']);
+  const { envelopes } = loadProject(path.join(dir, 'gherkin-maestro.config.yaml'), 'expo', []);
+  const rule = envelopes.find((e) => e.gherkinDocument)?.gherkinDocument?.feature?.children[0].rule;
+  expect(rule?.children.map((c) => c.scenario?.name)).toEqual(['Kept']);
+});
+
 describe('Gherkin that would vanish without a word is refused', () => {
   const problemsIn = (feature: string): readonly string[] => problemsOf(project({ 'features/notes.feature.md': feature }));
+  const at = (line: number, text: string): string => `features/notes.feature.md:${line}: ${text}`;
 
-  test('a file with no Feature heading', () => {
+  test('a file with no Feature heading, such as one in another language', () => {
     expect(problemsIn('Notes\n\n## Scenario: A\n\n* Given a new learner\n')).toEqual([
-      'features/notes.feature.md:1: no Feature heading, so nothing in the file runs',
+      at(1, 'no Feature heading, so nothing in the file runs'),
+    ]);
+    expect(problemsIn('# language: fi\n# Ominaisuus: Muistiinpanot\n\n## Tapaus: A\n* Oletetaan a new learner\n')).toEqual([
+      at(1, 'no Feature heading, so nothing in the file runs'),
     ]);
   });
 
-  test('a feature with no scenarios', () => {
-    expect(problemsIn('# Feature: Notes\n\nOnly prose.\n')).toEqual([
-      'features/notes.feature.md:1: feature "Notes" has no scenarios',
+  test('a feature with no scenarios, and a scenario with no steps', () => {
+    expect(problemsIn('# Feature: Notes\n\nOnly prose.\n')).toEqual([at(1, 'feature "Notes" has no scenarios')]);
+    expect(problemsIn('# Feature: Notes\n\n## Scenario: A\n\nGiven a new learner\n')).toEqual([
+      at(3, 'Scenario "A" has no steps'),
     ]);
   });
 
-  test('a second Feature heading, and a misspelt one', () => {
-    expect(
-      problemsIn('# Feature: Notes\n\n## Scenario: A\n* Given a new learner\n## Scenaro: B\n\n# Feature: More\n'),
-    ).toEqual([
-      'features/notes.feature.md:5: "## Scenaro: B" is not a Gherkin heading here: a misspelt keyword, a missing colon, a second Feature, or one out of place',
-      'features/notes.feature.md:7: "# Feature: More" is not a Gherkin heading here: a misspelt keyword, a missing colon, a second Feature, or one out of place',
+  test('a second Feature heading', () => {
+    expect(problemsIn('# Feature: Notes\n\n## Scenario: A\n* Given a new learner\n\n# Feature: More\n## Scenario: B\n* Given a new learner\n')).toEqual([
+      at(6, '"# Feature: More" is a second Feature: a file holds one'),
     ]);
   });
 
-  test('a heading with no colon, and steps under no scenario', () => {
-    expect(problemsIn('# Feature: Notes\n\n* Given a new learner\n\n## Background\n* Given a new learner\n\n## Scenario: A\n* Given a new learner\n')).toEqual([
-      'features/notes.feature.md:3: "* Given a new learner" is a step under no scenario or background',
-      'features/notes.feature.md:5: "## Background" is not a Gherkin heading here: a misspelt keyword, a missing colon, a second Feature, or one out of place',
-      'features/notes.feature.md:6: "* Given a new learner" is a step under no scenario or background',
+  test('a misspelt heading or one with no colon, whose steps would join the element above or no element', () => {
+    expect(problemsIn('# Feature: Notes\n\n## Scenario: A\n* Given a new learner\n### Scenaro: B\n* Given a new learner\n')).toEqual([
+      at(5, '"### Scenaro: B" is no Gherkin heading (a misspelt keyword, or no colon?), so the steps below join the scenario above'),
+    ]);
+    expect(problemsIn('# Feature: Notes\n\n## Background\n* Given a new learner\n\n## Scenario: A\n* Given a new learner\n')).toEqual([
+      at(3, '"## Background" is no Gherkin heading (a misspelt keyword, or no colon?), so the steps below belong to no scenario'),
+    ]);
+  });
+
+  test('a step under no scenario', () => {
+    expect(problemsIn('# Feature: Notes\n\n* Given a new learner\n\n## Scenario: A\n* Given a new learner\n')).toEqual([
+      at(3, '"* Given a new learner" is a step under no scenario or background'),
     ]);
   });
 
   test('an outline with no Examples, and Examples with no rows', () => {
     expect(
       problemsIn('# Feature: Notes\n\n## Scenario Outline: A\n* Given a new learner\n\n## Scenario Outline: B\n* Given a new learner\n## Examples:\n  | text |\n'),
-    ).toEqual([
-      'features/notes.feature.md:3: Scenario Outline "A" has no Examples',
-      'features/notes.feature.md:8: Examples of "B" has no table rows',
-    ]);
+    ).toEqual([at(3, 'Scenario Outline "A" has no Examples'), at(8, 'Examples of "B" has no table rows')]);
   });
 
-  test('an Examples table that is not indented', () => {
+  test('a table that is not indented, once per table', () => {
     expect(problemsIn('# Feature: Notes\n\n## Scenario: A\n* Given a new learner\n## Examples:\n| text |\n| Moi |\n')).toEqual([
-      'features/notes.feature.md:5: Examples of "A" has no table rows',
-      'features/notes.feature.md:6: "| text |" is in no table: indent a table 2 to 5 spaces, right under its step or Examples heading',
-      'features/notes.feature.md:7: "| Moi |" is in no table: indent a table 2 to 5 spaces, right under its step or Examples heading',
+      at(5, 'Examples of "A" has no table rows'),
+      at(6, '"| text |" is not read as a table: indent it 2 to 5 spaces under its step or Examples heading'),
     ]);
   });
 
-  test('a list item under a scenario that is no step: * as a keyword, a misspelt keyword', () => {
-    expect(problemsIn('# Feature: Notes\n\n## Scenario: A\n* Given a new learner\n* * a new learner\n- Gven a new learner\n')).toEqual([
-      'features/notes.feature.md:5: "* * a new learner" is not a step: a step starts with Given, When, Then, And or But',
-      'features/notes.feature.md:6: "- Gven a new learner" is not a step: a step starts with Given, When, Then, And or But',
+  test('a line after a step that is no step: * as a keyword, a misspelt keyword, a numbered item, no list item', () => {
+    expect(
+      problemsIn('# Feature: Notes\n\n## Scenario: A\n* Given a new learner\n* * a new learner\n- Gven a new learner\n1. And a new learner\nAnd a new learner\n'),
+    ).toEqual([
+      at(5, `"* * a new learner" is not a step: a step starts with Given, When, Then, And or But`),
+      at(6, `"- Gven a new learner" is not a step: a step starts with Given, When, Then, And or But`),
+      at(7, '"1. And a new learner" is not a step: a step is a list item marked *, - or +'),
+      at(8, '"And a new learner" is not a step: a step is a list item marked *, - or +'),
     ]);
   });
 
-  test('a tag in a line of prose', () => {
-    expect(problemsIn('# Feature: Notes\n\nSee `@device` below.\n## Scenario: A\n* Given a new learner\n')).toEqual([
-      'features/notes.feature.md:3: "See `@device` below." has a tag in prose, which tags the element below: put tags on a line of their own',
+  test('a tag in a line of prose, and one with no backticks', () => {
+    expect(problemsIn('# Feature: Notes\n\nSee `@device` below.\n## Scenario: A\n* Given a new learner\n\n@device\n## Scenario: B\n* Given a new learner\n')).toEqual([
+      at(3, '"See `@device` below." has a tag in prose, which tags the element below: put tags on a line of their own'),
+      at(7, '"@device" is read as prose: write a tag in backticks, `@tag`'),
     ]);
   });
 
-  test('but not prose that only looks like Gherkin: lists and tables under a feature, code blocks, other headings', () => {
+  test('inside a fenced code block, which only a fence of its own kind ends', () => {
+    expect(problemsIn('# Feature: Notes\n\n~~~\n```\n~~~\n\n## Scenario: A\n* Given a new learner\n* Gven a new learner\n')).toEqual([
+      at(9, `"* Gven a new learner" is not a step: a step starts with Given, When, Then, And or But`),
+    ]);
+  });
+
+  test('but not prose that only looks like Gherkin: Markdown in descriptions, code blocks, other headings', () => {
     const dir = project({
       'features/notes.feature.md': `# Feature: Notes
 
@@ -292,24 +339,41 @@ A learner keeps notes:
 * in a list
 | and a table in prose |
 
+## Note: on notes
+
 ## Background:
 * Given a new learner
 
-## Notes for readers
+## Feature flags
 
 \`@screenshots\` \`@device\`
 ## Scenario: A
+
+Covers:
+- a list
+| and a table |
+
+### Why: it matters
 
 \`\`\`
 * a list in code
 | a table in code |
 \`\`\`
 
-* Given a new learner
+* When the learner writes the note "Moi"
+
+### Notes: after the steps
 `,
     });
 
-    expect(run(dir)).toHaveLength(1);
+    const [header, commands] = parseAllDocuments(readFileSync(run(dir)[0], 'utf8')).map((d) => d.toJS());
+
+    expect(header.name).toBe('A');
+    expect(commands.filter((c: Record<string, { label?: string }>) => c.runFlow).map((c: Record<string, { label: string }>) => c.runFlow.label)).toEqual([
+      'Launch (expo)',
+      'a new learner',
+      'the learner writes the note "Moi"',
+    ]);
   });
 });
 

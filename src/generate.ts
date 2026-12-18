@@ -10,7 +10,7 @@ import {
   SourceMediaType,
 } from '@cucumber/messages';
 import { stringify } from 'yaml';
-import { checkDocument, checkMarkdown } from './checks';
+import { checkDocument, checkMarkdown, locatedNodes } from './checks';
 import { GenerationError, readYaml } from './problems';
 import { loadVocabulary, matchStep, resolveVars, type StepEntry } from './vocabulary';
 
@@ -59,23 +59,10 @@ function flowPath(from: string, to: string): string {
  */
 function restoreDescriptions(document: GherkinDocument, source: string): void {
   const lines = source.split(/\r?\n/);
-  const placed: number[] = [];
-  const described: { line: number; node: { description: string } }[] = [];
-  const visit = (value: unknown): void => {
-    if (Array.isArray(value)) {
-      value.forEach(visit);
-      return;
-    }
-    if (typeof value !== 'object' || value === null) return;
-    const node = value as Record<string, unknown>;
-    const line = (node.location as { line?: number } | undefined)?.line;
-    if (line !== undefined) placed.push(line);
-    if (line !== undefined && node.description === '') described.push({ line, node: node as { description: string } });
-    Object.values(node).forEach(visit);
-  };
-  visit(document);
-  for (const { line, node } of described) {
-    const next = Math.min(...placed.filter((other) => other > line), lines.length + 1);
+  const nodes = locatedNodes(document);
+  for (const { line, node } of nodes) {
+    if (node.description !== '') continue;
+    const next = Math.min(...nodes.map((n) => n.line).filter((other) => other > line), lines.length + 1);
     node.description = lines.slice(line, next - 1).join('\n').trim();
   }
 }
@@ -120,7 +107,7 @@ function withoutSkipped(envelope: Envelope, skippedNodes: ReadonlySet<string>): 
 function withoutRows(scenario: GherkinScenario, skippedNodes: ReadonlySet<string>): GherkinScenario {
   const examples = scenario.examples
     .map((e) => ({ ...e, tableBody: e.tableBody.filter((row) => !skippedNodes.has(row.id)) }))
-    .filter((e, i) => e.tableBody.length > 0 || scenario.examples[i].tableBody.length === 0);
+    .filter((e) => e.tableBody.length > 0);
   return { ...scenario, examples };
 }
 

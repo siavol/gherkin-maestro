@@ -69,11 +69,14 @@ on 2.14.0 (Checked).
 `@cucumber/gherkin` into the same AST and pickles a `.feature` file gives
 (the prose under each heading, which the parser drops for Markdown, is put
 back into its `description`), so the scenarios read as documentation and the
-Cucumber tooling works on them unchanged. Markdown takes any line it does not
-recognise for prose, so a misspelt keyword or a table at the wrong indent
-would vanish without a word: `generate` refuses a line that reads as Gherkin
-but was not parsed as such, and a file or an outline with nothing to run. A step describes behaviour in the
+Cucumber tooling works on them unchanged. A step describes behaviour in the
 product's terms, never a tap.
+
+Markdown takes any line it does not recognise for prose, so a misspelt
+keyword or a table at the wrong indent would vanish without a word.
+`generate` refuses such a line where it would have been Gherkin: after a
+scenario's first step, or a heading with steps below it. It also refuses a
+file, a scenario or an outline with nothing to run.
 
 **Maestro stays the engine; its flows become the step library.** Each
 scenario compiles into one Maestro flow. A runner of its own over adb or

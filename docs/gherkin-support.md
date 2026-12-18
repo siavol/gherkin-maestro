@@ -18,7 +18,8 @@ gherkin-maestro supports, and which not yet.
 | `# language:`                                 | ❌ No        | English keywords only; other languages are refused.                 |
 | Keyword synonyms (`Ability`, `Business Need`) | 🧪 Untested  |                                                                     |
 | A file without a `# Feature:` heading         | ❌ No        | Refused, as is a feature with no scenarios.                         |
-| A second `# Feature:` heading in a file       | ❌ No        | Refused, as is a misspelt or colonless keyword heading.             |
+| A second `# Feature:` heading in a file       | ❌ No        | Refused.                                                            |
+| A misspelt heading, or one with no colon      | ❌ No        | Refused where steps follow it.                                      |
 | Heading levels                                | ⚠️ Silent    | Do not nest: a `## Scenario` after a `## Rule` belongs to the rule. |
 
 ## Structure
@@ -30,10 +31,10 @@ gherkin-maestro supports, and which not yet.
 | `Background`                                     | 🧪 Untested  |                                                               |
 | `Rule`, and its `Background`                     | 🧪 Untested  |                                                               |
 | Descriptions of `Rule`, `Background`, `Examples` | 🧪 Untested  |                                                               |
-| `Scenario Outline` / `Scenario Template`         | 🧪 Untested  | One flow per Examples row.                                    |
+| `Scenario Outline` / `Scenario Template`         | ✅ Supported | One flow per Examples row.                                    |
 | `Examples`, several per outline                  | ✅ Supported | The table is indented 2–5 spaces; one that is not is refused. |
 | `Scenario Outline` with no `Examples`            | ❌ No        | Refused, as are `Examples` with no rows.                      |
-| Scenario with no steps                           | 🧪 Untested  |                                                               |
+| Scenario with no steps                           | ❌ No        | Refused.                                                      |
 
 ## Steps
 
@@ -41,7 +42,7 @@ gherkin-maestro supports, and which not yet.
 | ------------------------------ | ------------ | ---------------------------------------------- |
 | `Given`, `When`, `Then`, `And` | ✅ Supported |                                                |
 | `But`                          | 🧪 Untested  |                                                |
-| `*` as a step keyword          | ❌ No        | Refused.                                       |
+| `*` as a step keyword          | ❌ No        | Refused, as is a numbered list item.           |
 | A misspelt keyword (`* Gven`)  | ❌ No        | Refused.                                       |
 | Doc strings                    | ❌ No        | Any code block after a step is its doc string. |
 | Data tables                    | ❌ No        | Refused, indented under its step or not.       |
@@ -54,6 +55,7 @@ gherkin-maestro supports, and which not yet.
 | Tags on a feature or rule, inherited | 🧪 Untested  |                                                |
 | Tags on `Examples`                   | ✅ Supported | A `skipTags` tag skips only that table's rows. |
 | A backticked `@tag` in prose         | ❌ No        | Refused: tags go on a line of their own.       |
+| A tag with no backticks              | ❌ No        | Refused.                                       |
 | `@screenshots`                       | ✅ Supported |                                                |
 | Tag expressions (`not @a and @b`)    | ❌ No        | `skipTags` is a plain list.                    |
 
