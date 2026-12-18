@@ -18,7 +18,7 @@ installed separately with a device or emulator it can see.
 
 ### 2. Write your first test
 
-A config, a scenario, the step vocabulary and the Maestro flows it names:
+A scenario, the steps it uses, the Maestro flows behind them and a config:
 
 ```
 gherkin-maestro.config.yaml
@@ -30,9 +30,11 @@ steps/see.yaml
 launch.yaml
 ```
 
-**The scenario**, in
+#### 2.1 Scenario
+
+Scenarios are written in
 [Markdown with Gherkin](https://github.com/cucumber/gherkin/blob/main/MARKDOWN_WITH_GHERKIN.md),
-`features/login.feature.md`:
+for example `features/login.feature.md`:
 
 ```markdown
 # Feature: Logging in
@@ -44,11 +46,11 @@ launch.yaml
 * Then the user sees "Welcome"
 ```
 
-#### 2.1 Steps
+#### 2.2 Steps
 
-Steps used in scenario should be defined in `steps.yaml`. Each step text points t
-o the Maestro flow that performs it. Parameters (`{string}`, `{int}`, ...) are passed 
-to the flow as vars.
+Steps used in scenarios are defined in `steps.yaml`. Each step text points to
+the Maestro flow that performs it. Parameters (`{string}`, `{int}`, ...) are
+passed to the flow as env vars.
 
 ```yaml
 steps:
@@ -65,10 +67,10 @@ steps:
       TEXT: "{1}"
 ```
 
-#### 2.2 Maestro flows
+#### 2.3 Maestro flows
 
-**The flows** are plain Maestro. This is an _implementation_ for the step. 
-For example `steps/log-in.yaml`:
+The flows are plain Maestro: each one is the _implementation_ of a step. For
+example, `steps/log-in.yaml`:
 
 ```yaml
 appId: ${APP_ID}
@@ -91,9 +93,9 @@ appId: ${APP_ID}
     clearState: true
 ```
 
-#### 2.3 Configuration
+#### 2.4 Configuration
 
-**The config**, `gherkin-maestro.config.yaml`:
+`gherkin-maestro.config.yaml`:
 
 ```yaml
 features: features/**/*.feature.md
