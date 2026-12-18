@@ -45,8 +45,7 @@ for example, `features/login.feature.md`:
 ```
 
 Plain Gherkin works too: a `.feature` file is read as
-[Gherkin Classic](https://cucumber.io/docs/gherkin/reference/), with
-`# language:` for keywords in another language.
+[Gherkin Classic](https://cucumber.io/docs/gherkin/reference/).
 
 #### 2.2 Steps
 
