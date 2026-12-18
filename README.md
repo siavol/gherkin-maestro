@@ -1,252 +1,220 @@
 # gherkin-maestro
 
-Runs [Markdown with Gherkin](https://github.com/cucumber/gherkin/blob/main/MARKDOWN_WITH_GHERKIN.md)
-scenarios on a device through [Maestro](https://maestro.dev): it compiles each
-scenario into one Maestro flow, one `runFlow` per step, using a vocabulary
-that maps the text of a step to the flow that performs it.
+[![npm](https://img.shields.io/npm/v/gherkin-maestro)](https://www.npmjs.com/package/gherkin-maestro)
+[![CI](https://github.com/siavol/gherkin-maestro/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/siavol/gherkin-maestro/actions/workflows/ci.yml)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=siavol_gherkin-maestro&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=siavol_gherkin-maestro)
+[![License: MIT](https://img.shields.io/npm/l/gherkin-maestro)](LICENSE)
 
-Scenarios describe behaviour, not taps. The taps live in ordinary Maestro
-flows, which the vocabulary names.
+Write mobile app tests as BDD scenarios in Markdown and run them with
+[Maestro](https://maestro.dev). Each step of a scenario is mapped to an
+ordinary Maestro flow; gherkin-maestro compiles every scenario into one
+Maestro flow, and turns Maestro's results into a Cucumber HTML report.
 
-Which parts of Gherkin it supports, and which not yet:
-[Gherkin support](docs/gherkin-support.md).
+## Quick start
 
-## Install
+### 1. Install
 
 ```bash
 npm install --save-dev gherkin-maestro
 ```
 
-Node.js 22.13+ or 24+. [Maestro](https://docs.maestro.dev) itself is
-installed separately; see [supported versions](#supported-maestro-versions).
+You need Node.js 22.13+ or 24+, and [Maestro](https://docs.maestro.dev)
+installed separately with a device or emulator it can see.
 
-The public API is the `gherkin-maestro` command (`generate`, `report`,
-`summary`) and the two JSON Schemas, `gherkin-maestro/schemas/config.schema.json`
-and `gherkin-maestro/schemas/steps.schema.json`. Nothing else in the package
-is meant to be imported.
+### 2. Write your first test
 
-## Usage
+A test is made of four parts: a scenario that describes the behaviour, a
+list of steps it can use, a Maestro flow that performs each step, and a
+config that ties them together. Here is a minimal login test, one part at a
+time.
 
-```bash
-gherkin-maestro generate --config gherkin-maestro.config.yaml --target <name>
-maestro test <output>/ --test-output-dir results --format junit --output results/junit.xml
-gherkin-maestro report --config gherkin-maestro.config.yaml --target <name> --results results --output results/report.html
-gherkin-maestro summary --config gherkin-maestro.config.yaml --target <name> --results results [--report-url <url>] [--github]
+#### 2.1 Scenario
+
+Scenarios are written in
+[Markdown with Gherkin](https://github.com/cucumber/gherkin/blob/main/MARKDOWN_WITH_GHERKIN.md),
+for example, `features/login.feature.md`:
+
+```markdown
+# Feature: Logging in
+
+## Scenario: A user logs in
+
+* Given the user is on the login screen
+* When the user logs in as "user@example.com" with password "secret123"
+* Then the user sees "Welcome"
 ```
 
-`generate` writes one flow per scenario into the config's `output` and prints
-their paths. It writes nothing when anything is wrong, and lists every
-problem at once: a feature that does not parse, a glob that matches no
-feature, a step no entry matches, a step more than one entry matches, an
-entry's alias that is not a valid Cucumber Expression, aliases of one entry
-taking different parameters, a `{N}` past an entry's parameters, a step or
-launch flow that does not exist, a doc string or data table on a step. An
-unknown target, or a config or vocabulary that breaks its schema, stops at
-that file. All of these fail here rather than on the device.
+#### 2.2 Steps
+
+Steps used in scenarios are defined in `steps.yaml`. Each step text points to
+the Maestro flow that performs it. Parameters (`{string}`, `{int}`, ...) are
+passed to the flow as env vars.
+
+```yaml
+steps:
+  - given: the user is on the login screen
+    maestro: steps/open-login.yaml
+  - when: the user logs in as {string} with password {string}
+    maestro: steps/log-in.yaml
+    vars:
+      EMAIL: "{1}"
+      PASSWORD: "{2}"
+  - then: the user sees {string}
+    maestro: steps/see.yaml
+    vars:
+      TEXT: "{1}"
+```
+
+#### 2.3 Maestro flows
+
+The flows are plain Maestro: each one is the _implementation_ of a step. For
+example, `steps/log-in.yaml`:
+
+```yaml
+appId: ${APP_ID}
+---
+- tapOn: Email
+- inputText: ${EMAIL}
+- tapOn: Password
+- inputText: ${PASSWORD}
+- tapOn: Log in
+```
+
+`steps/open-login.yaml` and `steps/see.yaml` are written the same way (see
+the [example's flows](examples/wdio-demo-app/steps)), and `launch.yaml` runs
+before every scenario:
+
+```yaml
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+```
+
+#### 2.4 Configuration
+
+`gherkin-maestro.config.yaml`:
+
+```yaml
+features: features/**/*.feature.md
+steps: steps.yaml
+output: generated                 # add it and results/ to .gitignore
+targets:
+  android:
+    env:
+      APP_ID: com.example.app     # required: the app id every flow uses
+    launch: launch.yaml
+```
+
+### 3. Run it
+
+```bash
+npx gherkin-maestro generate --config gherkin-maestro.config.yaml --target android
+rm -rf results
+maestro test generated/ --test-output-dir results
+```
+
+`generate` checks every step against `steps.yaml` before anything runs on
+the device: an unknown step, an ambiguous one or a missing flow is reported
+there, all problems at once. Start each run with an empty `results`
+folder, so the report shows only that run.
+
+### 4. Get the report
+
+```bash
+npx gherkin-maestro report --config gherkin-maestro.config.yaml --target android --results results --output results/report.html
+```
+
+Open `results/report.html`: a single-file Cucumber report with every
+scenario and step, the error and screenshot of the step that failed, and
+any screenshots you asked for.
+
+A complete working project, run in this repository's CI on an Android
+emulator: [`examples/wdio-demo-app`](examples/wdio-demo-app).
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `generate --config <file> --target <name>` | Writes one Maestro flow per scenario into the config's `output` and prints their paths. Writes nothing and exits 1 if anything is wrong. |
+| `report --config <file> --target <name> --results <dir> --output <file.html>` | Writes the HTML report from a Maestro run (`--results` is Maestro's `--test-output-dir`). Exits 0 whenever it wrote the report. |
+| `summary --config <file> --target <name> --results <dir> [--report-url <url>] [--github]` | Prints a Markdown summary of the run: passed count, and a table of failed scenarios with the step each failed at (`Launch` if the app never started). `--report-url` adds a link to the report. `--github` appends it to the GitHub Actions job summary (`$GITHUB_STEP_SUMMARY`) instead. Exits 1 if a scenario failed. |
+
+All three take the same `--config` and `--target`. For JUnit XML, use
+Maestro's own `--format junit --output results/junit.xml`.
 
 ## The config
 
 ```yaml
 features: features/**/*.feature.md   # glob, relative to this file
 steps: steps.yaml
-output: generated                    # add it to .gitignore
+output: generated
 targets:
   android:
     env:
-      APP_ID: com.example.app        # every generated flow declares appId: ${APP_ID}
+      APP_ID: com.example.app        # required; every flow gets these env vars
     launch: targets/android/launch.yaml   # runs before every scenario
     skipTags: ["@release"]               # optional: scenarios not run here
 ```
 
-A target is what the same scenarios run against: an app id, the flow that
-launches the app, any other env every flow gets. A scenario tagged with one of
-its `skipTags` is left out for that target: `generate` writes no flow for it,
-and `report` and `summary` — which take the same `--target` — do not count it,
-rather than showing it failed at a launch that never ran. Schema:
-[`schemas/config.schema.json`](schemas/config.schema.json).
+A target is one build of the app the same scenarios run against, such as a
+debug build and a release build. Scenarios tagged with one of its `skipTags`
+are not generated for it and left out of its report and summary.
+Schema: [`schemas/config.schema.json`](schemas/config.schema.json).
 
-## The step vocabulary
+## The steps
 
 ```yaml
 steps:
-  - given: a new user on the home screen
-    maestro: steps/on-home.yaml
   - when:
       - the user writes the note {string}
       - the user types the note {string}
     maestro: steps/write-note.yaml
     vars:
-      TEXT: "{1}"          # the 1st parameter of the expression
-    screenshot: true       # a screenshot after this step, in the report
+      TEXT: "{1}"
+    screenshot: true
 ```
 
-- An entry has at least one of `given`, `when`, `then`, each a
-  [Cucumber Expression](https://github.com/cucumber/cucumber-expressions) or a
-  list of aliases. The keyword does not take part in matching: a `Then` step
-  finds a `given` entry. It only says how the entry reads.
-- `maestro` is the flow that runs the step, relative to the vocabulary.
-- `vars` become the `env` of that `runFlow`. `{N}` stands for the N-th
-  parameter of the matched expression; all aliases of an entry take the same
-  parameters, so `{N}` means the same thing whichever one matched.
-- `screenshot: true` follows the step's `runFlow` with a `takeScreenshot`.
-  A scenario tagged `` `@screenshots` `` (a tag in Markdown with Gherkin is
-  written in backticks, on the line above the heading) takes one after every
-  step.
-- The runner is named by its key (`maestro:`), leaving room for another later.
+- `given`, `when`, `then`: a
+  [Cucumber Expression](https://github.com/cucumber/cucumber-expressions), or a
+  list of aliases. The keyword is not part of matching: a `Then` step can use
+  a `given` entry.
+- `maestro`: the flow that runs the step, relative to `steps.yaml`.
+- `vars`: env vars for the flow. `{N}` is the N-th parameter of the step.
+  All aliases of one entry must take the same parameters.
+- `screenshot: true`: take a screenshot after the step, shown in the report.
+  To take one after every step of a scenario, tag it `` `@screenshots` ``
+  (tags in Markdown with Gherkin go in backticks on the line above the
+  heading).
 
+Doc strings and data tables on a step are not supported yet.
 Schema: [`schemas/steps.schema.json`](schemas/steps.schema.json).
 
-## A generated flow
+Both schemas ship in the package as
+`gherkin-maestro/schemas/config.schema.json` and
+`gherkin-maestro/schemas/steps.schema.json`, for editor validation:
 
 ```yaml
-# Generated by gherkin-maestro from features/notes.feature.md. Do not edit.
-appId: ${APP_ID}
-name: A user saves a note
-env:
-  APP_ID: com.example.app
----
-- runFlow:
-    file: ../targets/android/launch.yaml
-    label: Launch (android)
-- runFlow:
-    file: ../steps/write-note.yaml
-    label: the user writes the note "Hello"
-    env:
-      TEXT: Hello
+# yaml-language-server: $schema=node_modules/gherkin-maestro/schemas/steps.schema.json
 ```
-
-A step with a screenshot is followed by
-`- takeScreenshot: <flow>/<NN>-<step>`, `NN` being the step's number in the
-scenario.
-
-A re-run replaces the flows it generated (they start with the `# Generated
-by gherkin-maestro` line) and touches no other file in `output`.
-
-## The report
-
-`report` writes one self-contained HTML file, the standard Cucumber report
-(`@cucumber/html-formatter`): feature, scenarios and the prose under their
-headings, steps passed, failed or
-skipped, the failed step with Maestro's error and the screenshot Maestro took
-when it failed, and each step's own screenshots. It reads the scenarios again
-from the config and what Maestro recorded in `--test-output-dir`:
-
-- Maestro writes `<results>/<timestamp>/<flow name>/commands.json`: every
-  command it ran, flat and in order, nested ones with a `depth` above 0, each
-  with its status, error and artifacts (screenshots). Which generated flow a
-  folder belongs to is the `MAESTRO_FILENAME` of its first command.
-- A step is the top-level (`depth` 0) `runFlow` with its label; the first one
-  is the launch, shown as a hook. The commands after it, up to the next
-  top-level `runFlow`, are what it ran — its `takeScreenshot` included. A step
-  after the one that failed never ran: skipped.
-- A recorded run whose labels are not the scenario's steps — flows generated
-  from other features, results from an older run — is refused, rather than
-  shown against the wrong steps.
-- A scenario with no results at all fails at its launch.
-
-`report` exits 0 whenever it wrote the report, failed scenarios or not:
-whether the run failed is `maestro test`'s exit code. JUnit comes from Maestro
-(`--format junit`).
-
-## The summary
-
-`summary` reads the same run as `report` and prints it in Markdown: how many
-scenarios passed, a table of the failed ones with the step each failed at
-(`Launch` when it never got past launching the app), and a link to the report
-when `--report-url` gives one. With `--github` it appends that to the file
-`$GITHUB_STEP_SUMMARY` names instead — the job summary of a GitHub Actions
-step — and refuses when the variable is not set. That flag is all the package
-knows about GitHub Actions.
-
-Unlike `report`, `summary` exits 1 when a scenario failed: it counts failures
-Maestro itself exits 0 on — a flow that left no results, a record that breaks
-off — so a CI step running it fails on what the report shows.
 
 ## Supported Maestro versions
 
 | Maestro | Status |
 | --- | --- |
-| 2.8.0 | Tested: the fixtures in `fixtures/` were recorded on it |
-| 2.14.0 | Checked: the `commands.json` fields the report reads are unchanged from 2.8.0 |
+| 2.8.0 | Tested |
+| 2.14.0 | Checked |
 
-`generate` writes plain Maestro flows (`runFlow`, `takeScreenshot`, `env`)
-and works with any recent Maestro. `report` and `summary` read Maestro's
-`commands.json`, which Maestro documents but describes as a raw record with
-no schema and no compatibility promise, so a Maestro version outside this
-table may break them; the versions between those listed most likely work but
-were not checked. Open an issue if one does not.
+`generate` writes plain Maestro flows and works with any recent Maestro.
+`report` and `summary` read Maestro's internal results format, which has no
+compatibility promise, so another version may break them. Versions between
+those listed most likely work. Open an issue if one does not.
 
-## Design
+## More
 
-Why the package is built the way it is.
-
-**Scenarios are Markdown with Gherkin.** A `.feature.md` file is parsed by
-`@cucumber/gherkin` into the same AST and pickles a `.feature` file gives
-(the prose under each heading, which the parser drops for Markdown, is put
-back into its `description`), so the scenarios read as documentation and the
-Cucumber tooling works on them unchanged. A step describes behaviour in the product's terms,
-never a tap.
-
-**Maestro stays the engine; its flows become the step library.** Each
-scenario compiles into one Maestro flow: the target's launch flow, then one
-`runFlow` per step, labelled with the step's text. A runner of its own over
-adb or Appium would have to redo the waiting, retrying and selector work
-Maestro already does, and would throw away flows that already work.
-
-**A step vocabulary maps steps to flows.** `steps.yaml` names, for each
-Cucumber Expression, the flow that performs it and the env it gets. The
-runner is named by key (`maestro:`), which leaves room for another kind of
-executor later. Matching ignores the keyword: the keyword says how an entry
-reads, and `And`/`But` would otherwise need rules of their own. Every mistake
-fails at generation, all of them listed at once, rather than on a device
-minutes later. All aliases of an entry must take the same parameters, so
-`{N}` means the same whichever alias matched.
-
-**Targets, not copies.** The same scenarios run against different builds of
-an app (a debug build on every PR, a release build nightly). What
-differs is a target in the config: the env every flow gets (`APP_ID`), the
-launch flow, and the tags it skips.
-
-**The report's data comes from what Maestro already records.** Maestro logs
-every command it ran into `commands.json` and screenshots a failure. The
-report joins the pickles, that log and the screenshots into Cucumber Messages
-and renders them with `@cucumber/html-formatter`. A step is matched to what
-Maestro ran **by position, checked by label**: the top-level `runFlow`s are,
-in order, the launch and the steps that ran. Matching by label alone cannot
-tell apart two steps of one scenario with the same text; the label check
-still refuses a run that does not fit, rather than showing it against the
-wrong steps. A flow's results are found by its file name (`MAESTRO_FILENAME`),
-not by the folder Maestro names after the flow, since two scenarios may share
-a name. The launch is shown as a `Before` hook: it is not a step of the
-scenario. JUnit stays Maestro's own (`--format junit`).
-
-**It knows nothing about any app.** Its tests build throwaway projects on
-disk, and the fixtures are real Maestro output with the app's content
-replaced by the test project's.
-
-## Development
-
-```bash
-npm ci
-npm test            # Jest
-npm run typecheck   # tsc --noEmit
-npm run lint        # ESLint
-npm run build       # tsc to dist/, also run by npm pack and npm publish
-```
-
-TypeScript source, compiled to `dist/` for release. Tests need Node 24.9+
-(Jest loads the ESM-only `@cucumber` packages only there). `npm test` runs the generator
-against throwaway projects on disk, with no device, and the report against
-`fixtures/`: `commands.json` and screenshots as Maestro 2.8.0 recorded them on a
-device, a green run and a red one, with the app's content swapped for the test
-project's.
-
-## Release
-
-Bump `version` in `package.json` in a pull request. Once it is merged, tag
-the merge commit on `main` (`git tag vX.Y.Z && git push origin vX.Y.Z`). A
-`v*` tag on `main` runs the release workflow, which publishes to npm with
-provenance.
+- [Gherkin support](docs/gherkin-support.md): which parts of Gherkin it supports
+- [How it works and why](docs/design.md)
+- [Contributing](CONTRIBUTING.md)
 
 ## License
 

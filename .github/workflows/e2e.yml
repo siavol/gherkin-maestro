@@ -1,0 +1,69 @@
+name: E2E
+
+# Runs examples/wdio-demo-app on an Android emulator: the library end to end,
+# against a real app. Kept off the per-push path; it takes several minutes.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'examples/**'
+      - '.github/workflows/e2e.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  example:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MAESTRO_VERSION: 2.14.0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the example on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: examples/wdio-demo-app/scripts/run.sh
+      # The report is one self-contained HTML file: uploaded unzipped, it
+      # opens in the browser straight from the run page.
+      - name: Upload the report
+        id: report
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          path: examples/wdio-demo-app/results/report.html
+          archive: false
+          if-no-files-found: ignore
+      - name: Link the report in the job summary
+        if: always() && steps.report.outputs.artifact-url
+        run: echo "[Open the Cucumber report](${{ steps.report.outputs.artifact-url }})" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: wdio-demo-app-results
+          path: examples/wdio-demo-app/results/
+          if-no-files-found: ignore

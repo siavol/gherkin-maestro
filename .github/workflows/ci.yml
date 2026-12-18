@@ -42,6 +42,9 @@ jobs:
           status=0
           node bin/gherkin-maestro.cjs || status=$?
           test "$status" -eq 2
+      # No device here: this checks the example still compiles into flows.
+      - name: Generate the example's flows
+        run: node bin/gherkin-maestro.cjs generate --config examples/wdio-demo-app/gherkin-maestro.config.yaml --target android
       # Fork and Dependabot runs get no OIDC token.
       - name: SonarCloud token
         if: matrix.node == '24' && !github.event.pull_request.head.repo.fork && github.actor != 'dependabot[bot]'
